@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="launcher-version" content="18">
+<meta name="launcher-version" content="19">
 <title>Home</title>
 <link rel="preload" as="image" href="bg-festive.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
@@ -293,8 +293,18 @@
     if (searching) {
       if (k === 37) keyFocus = Math.max(keyFocus - 1, 0);
       else if (k === 39) keyFocus = Math.min(keyFocus + 1, KEYS.length - 1);
-      else if (k === 38) keyFocus = Math.max(keyFocus - 10, 0);
-      else if (k === 40) keyFocus = Math.min(keyFocus + 10, KEYS.length - 1);
+      else if (k === 38 || k === 40) {
+        var pos = keyFocus, row = 0, col = 0, acc = 0;
+        for (var r = 0; r < ROWS.length; r++) {
+          if (pos < acc + ROWS[r].length) { row = r; col = pos - acc; break; }
+          acc += ROWS[r].length;
+        }
+        var nr = k === 38 ? Math.max(row - 1, 0)
+                          : Math.min(row + 1, ROWS.length - 1);
+        var ncol = Math.min(col, ROWS[nr].length - 1), nacc = 0;
+        for (var r2 = 0; r2 < nr; r2++) nacc += ROWS[r2].length;
+        keyFocus = nacc + ncol;
+      }
       else if (k === 13) {
         var ch = KEYS[keyFocus];
         if (ch === '✓') { confirmAdd(); return; }
@@ -538,8 +548,9 @@
   }
   var searching = false, query = '', keyFocus = 0;
   var adding = null;  // {step:'name'|'url'|'desc', name:'', url:''}
-  var KEYS = ('1234567890' + 'QWERTYUIOP' + 'ASDFGHJKL' +
-    '⇧ZXCVBNM⌫' + './:-_ ✓').split('');
+  var ROWS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL',
+    '⇧ZXCVBNM⌫', './:-_ ✓'];
+  var KEYS = ROWS.join('').split('');
   var shift = false;
   var keysEl = document.getElementById('searchkeys');
   KEYS.forEach(function (ch) {
