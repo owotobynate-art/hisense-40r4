@@ -5,11 +5,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Home</title>
-<meta name="launcher-version" content="3">
+<meta name="launcher-version" content="4">
 <style>
   * { box-sizing: border-box; }
   body { margin:0; width:1280px; height:720px; overflow:hidden;
-         color:#f2f5f7; font-family:sans-serif; background:#07130e; }
+         color:#f2f5f7; font-family:sans-serif; background:#07130e
+         url('bg-festive.jpg') center/cover no-repeat; }
   #bg { position:absolute; left:0; top:0; width:1280px; height:720px; }
   #glow { position:absolute; width:1000px; height:640px; border-radius:50%;
           left:140px; top:60px; opacity:.5; transition:background .6s; }
@@ -171,9 +172,9 @@
   // Seasonal + time-of-day ambience on canvas.
   var cv = document.getElementById('bg'), cx = cv.getContext('2d');
   var flakes = [];
-  for (var i = 0; i < 90; i++) flakes.push({
+  for (var i = 0; i < 140; i++) flakes.push({
     x: Math.random() * 1280, y: Math.random() * 720,
-    r: 1 + Math.random() * 2.4, s: .25 + Math.random() * .7,
+    r: 1.4 + Math.random() * 3, s: .25 + Math.random() * .7,
     drift: Math.random() * 6.28 });
   function season(d) {
     var m = d.getMonth(), day = d.getDate();
@@ -194,10 +195,7 @@
     }[s];
     if (h >= 5 && h < 8) pal = ['#1b1030', '#4a2350', '#c96f2e'];
     else if (h >= 16 && h < 19) pal = ['#160f2e', '#4a1e3f', '#c2512e'];
-    var g = cx.createLinearGradient(0, 0, 1280, 720);
-    g.addColorStop(0, pal[0]); g.addColorStop(.55, pal[1]);
-    g.addColorStop(1.25, pal[2]);
-    cx.fillStyle = g; cx.fillRect(0, 0, 1280, 720);
+    cx.clearRect(0, 0, 1280, 720);
     if (s === 'festive' || s === 'winter') {
       cx.fillStyle = 'rgba(255,255,255,.75)';
       flakes.forEach(function (f) {
