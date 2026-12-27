@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="launcher-version" content="15">
+<meta name="launcher-version" content="16">
 <title>Home</title>
 <link rel="preload" as="image" href="bg-festive.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
@@ -161,6 +161,16 @@
       info:'Add your own web apps and shortcuts to this dock. Coming next.',
       icon:svg('<path d="M32 14v36M14 32h36" stroke-width="6"/>') }
   ];
+  try {
+    var saved = JSON.parse(localStorage.getItem('customApps') || '[]');
+    saved.forEach(function (a) {
+      TILES.splice(TILES.length - 1, 0, {
+        name: a.name, sub: a.url, url: a.url, glow: '#2f9e63',
+        info: 'Your web app: ' + a.url,
+        icon: svg('<circle cx="32" cy="32" r="24"/>' +
+          '<path d="M8 32h48M32 8c8 8 8 40 0 48M32 8c-8 8-8 40 0 48"/>') });
+    });
+  } catch (e) {}
   var focus = 0, dock = document.getElementById('dock'), els = [];
   TILES.forEach(function (t) {
     var w = document.createElement('div');
@@ -255,6 +265,15 @@
     img.src = 'http://' + helperHost() + ':8090/ping.gif?t=' + Date.now();
   }
   function openTile(t) {
+    if (t.name === 'Add app') {
+      adding = { step: 'name', name: '' };
+      searching = true; query = ''; keyFocus = 0;
+      document.getElementById('searchbox').style.display = 'block';
+      document.getElementById('searchq').textContent = 'App name...';
+      paintSearch();
+      toast('Type the app name, then ✓');
+      return;
+    }
     toast('Opening ' + t.name + '...');
     if (t.cmd) {
       var img = new Image();
@@ -278,11 +297,14 @@
       else if (k === 40) keyFocus = Math.min(keyFocus + 10, KEYS.length - 1);
       else if (k === 13) {
         var ch = KEYS[keyFocus];
-        query = ch === '<' ? query.slice(0, -1) : query + ch;
-        if (query.length >= 2) doSearch();
+        if (ch === '✓') { confirmAdd(); return; }
+        query = ch === '<' ? query.slice(0, -1)
+          : query + (adding && adding.step === 'url'
+              ? ch.toLowerCase() : ch);
+        if (!adding && query.length >= 2) doSearch();
       }
       else if (k === 8 || k === 27 || k === 461 || k === 10009) {
-        searching = false;
+        searching = false; adding = null;
         document.getElementById('searchbox').style.display = 'none';
         return;
       } else return;
@@ -507,17 +529,43 @@
     document.getElementById('wxicon').innerHTML = svg(inner);
   }
   var searching = false, query = '', keyFocus = 0;
-  var KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<'.split('');
+  var adding = null;  // {step:'name'|'url', name:''}
+  var KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./:-_<✓'.split('');
   var keysEl = document.getElementById('searchkeys');
   KEYS.forEach(function (ch) {
     var sp = document.createElement('span');
     sp.textContent = ch === '<' ? '⌫' : ch; keysEl.appendChild(sp);
   });
   function paintSearch() {
-    document.getElementById('searchq').textContent =
-      query || 'Search apps...';
+    document.getElementById('searchq').textContent = query ||
+      (adding ? (adding.step === 'name' ? 'App name...' : 'https://')
+              : 'Search apps...');
     for (var i = 0; i < keysEl.children.length; i++)
       keysEl.children[i].className = i === keyFocus ? 'on' : '';
+  }
+  function confirmAdd() {
+    if (!adding) {  // search mode: close
+      searching = false;
+      document.getElementById('searchbox').style.display = 'none';
+      return;
+    }
+    if (adding.step === 'name') {
+      if (!query) { toast('Type a name first'); return; }
+      adding.name = query; adding.step = 'url'; query = 'https://';
+      document.getElementById('searchq').textContent = query;
+      toast('Now the website address, then ✓');
+      return;
+    }
+    var url = query;
+    if (url.indexOf('http') !== 0) url = 'https://' + url;
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('customApps') || '[]'); }
+    catch (e) {}
+    list.push({ name: adding.name, url: url });
+    try { localStorage.setItem('customApps', JSON.stringify(list)); }
+    catch (e) {}
+    toast(adding.name + ' added — reopening Home to show it');
+    setTimeout(function () { location.reload(); }, 1200);
   }
   function doSearch() {
     var q = query.toLowerCase();
