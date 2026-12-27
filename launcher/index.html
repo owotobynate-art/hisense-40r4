@@ -75,8 +75,16 @@
   function openTile(t) {
     toast('Opening ' + t.name + '...');
     if (t.cmd) {
-      // Native apps launch via the PC bridge helper (plain MQTT).
-      var helper = 'http://' + location.hostname + ':8090/launch?app=' +
+      // Native apps launch via the LAN bridge helper (plain MQTT).
+      // Helper host: ?h=<ip> once (saved), else page host if local,
+      // else last-resort default. Page may be hosted online (Pages).
+      var m = location.search.match(/[?&]h=([^&]+)/);
+      if (m) { try { localStorage.setItem('helperHost', m[1]); } catch (e) {} }
+      var host = null;
+      try { host = localStorage.getItem('helperHost'); } catch (e) {}
+      if (!host) host = /^(192\.168\.|10\.|172\.)/.test(location.hostname)
+        ? location.hostname : '192.168.18.7';
+      var helper = 'http://' + host + ':8090/launch?app=' +
         encodeURIComponent(t.cmd) + '&name=' + encodeURIComponent(t.name);
       var img = new Image();  // fire-and-forget, no CORS issues
       img.src = helper;
