@@ -73,16 +73,22 @@ def main():
             print(f"{label}: connect failed")
             continue
         print(f"{label}: CONNECTED")
+        apps = tv.get_apps(timeout=5)
+        print(f"get_apps (pre-pairing) -> {str(apps)[:800]}")
         if tv.is_authenticated():
             print("Already authenticated (saved token).")
         else:
             tv.start_pairing()
-            pin = input("Enter the PIN shown on the TV: ").strip()
-            ok = tv.authenticate(pin)
-            print(f"authenticate -> {ok}")
-            if not ok:
-                tv.disconnect()
-                continue
+            pin = input("PIN on TV? Type it, or just press Enter to skip: "
+                        ).strip()
+            if pin:
+                ok = tv.authenticate(pin)
+                print(f"authenticate -> {ok}")
+                if not ok:
+                    tv.disconnect()
+                    continue
+            else:
+                print("Skipped PIN (legacy broker may not need pairing).")
         apps = tv.get_apps(timeout=5)
         print(f"get_apps -> {str(apps)[:800]}")
         tv.disconnect()
