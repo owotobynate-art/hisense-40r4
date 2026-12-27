@@ -38,14 +38,17 @@ steps = [
     ("vidaa_app_connect (pairing)",
      f"/remoteapp/tv/ui_service/{CID}/actions/vidaa_app_connect",
      json.dumps({"deviceType": "Android", "connectResult": 0})),
+    ("HOME key",
+     f"/remoteapp/tv/remote_service/{CID}/actions/sendkey",
+     json.dumps({"keycode": "KEY_HOME"})),
     ("get tv state",
      f"/remoteapp/tv/ui_service/{CID}/actions/gettvstate", ""),
-    ("volume up key",
-     f"/remoteapp/tv/remote_service/{CID}/actions/sendkey",
-     json.dumps({"keycode": "KEY_VOLUMEUP"})),
-    ("launch netflix",
+    ("launch netflix (appId+name+url)",
      f"/remoteapp/tv/ui_service/{CID}/actions/launchapp",
-     json.dumps({"appId": "netflix", "name": "Netflix"})),
+     json.dumps({"appId": "netflix", "name": "Netflix",
+                 "url": "netflix"})),
+    ("get app list",
+     f"/remoteapp/tv/ui_service/{CID}/data/getapplist", ""),
 ]
 for label, topic, payload in steps:
     print(f">> {label}: {topic} {payload}")
