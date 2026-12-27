@@ -45,7 +45,7 @@ choose, OK to press. Do not press anything until you mean it.</p>
       report('Hisense_installApp not available in this browser context.');
       return;
     }
-    var icon = origin + '/diagnostics/icon.png';
+    var icon = origin + '/diagnostics/test-icon.png';
     var url = origin + '/diagnostics/test-tile.html';
     report('Installing ' + APP_ID + ' -> ' + url + ' ...');
     try {
@@ -74,7 +74,7 @@ choose, OK to press. Do not press anything until you mean it.</p>
   };
 
   document.getElementById('install-launcher').onclick = function () {
-    var icon = origin + '/diagnostics/icon.png';
+    var icon = 'https://owotobynate-art.github.io/hisense-40r4/launcher/icon.png';
     var url = 'https://owotobynate-art.github.io/hisense-40r4/launcher/' +
       '?h=' + location.hostname;
     report('Installing launcher -> ' + url + ' ...');
