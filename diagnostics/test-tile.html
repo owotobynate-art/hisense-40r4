@@ -20,12 +20,34 @@ this tile, and it can be removed with the uninstall page.</p>
 <p id="clock"></p>
 <p>Press remote keys — codes appear below (we need these for the launcher):</p>
 <p id="keys"></p>
+<p id="hibrowser" style="color:#7ee2a0"></p>
+<button id="hbtest" style="font-size:28px;padding:16px 32px">
+  Try HiBrowser.System.startApp('netflix')</button>
 <script>
   function tick() {
     document.getElementById('clock').textContent =
       new Date().toLocaleTimeString();
   }
   tick(); setInterval(tick, 1000);
+  var hb = document.getElementById('hibrowser');
+  try {
+    var names = [];
+    if (typeof HiBrowser !== 'undefined') {
+      for (var k in HiBrowser) names.push(k);
+      hb.textContent = 'HiBrowser EXPOSED in app container: ' +
+        (names.join(', ') || '(no enumerable props)') +
+        ' | System=' + typeof HiBrowser.System +
+        ' File=' + typeof HiBrowser.File;
+    } else {
+      hb.textContent = 'HiBrowser NOT exposed in app container either.';
+    }
+  } catch (e) { hb.textContent = 'HiBrowser check error: ' + e; }
+  document.getElementById('hbtest').onclick = function () {
+    try {
+      HiBrowser.System.startApp('netflix');
+      hb.textContent += ' | startApp called';
+    } catch (e) { hb.textContent += ' | startApp error: ' + e; }
+  };
   var log = [];
   document.addEventListener('keydown', function (ev) {
     log.push('key=' + ev.key + ' keyCode=' + ev.keyCode);
