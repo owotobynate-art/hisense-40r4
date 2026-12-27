@@ -75,6 +75,19 @@ Press remote keys to see their codes appear at the bottom.</p>
     data.hisense_object_names = inner;
   } catch (e) { data.hisense_object_error = String(e); }
 
+  // Is the raw HiBrowser native object reachable from a web page?
+  // Names only; nothing invoked.
+  try {
+    data.hibrowser = (typeof HiBrowser === 'undefined') ? 'undefined'
+      : Object.getOwnPropertyNames(HiBrowser).map(function (n) {
+          var v = HiBrowser[n];
+          var inner = (v && typeof v === 'object')
+            ? Object.getOwnPropertyNames(v) : [];
+          return n + ' : ' + typeof v +
+                 (inner.length ? ' [' + inner.join(', ') + ']' : '');
+        });
+  } catch (e) { data.hibrowser = 'error: ' + e; }
+
   // Phase 2b: call ONLY documented read-only identity getters.
   // Deliberately NOT called: install/uninstall/start/file/dir functions,
   // device/ad IDs, parental PIN, password dialogs.
