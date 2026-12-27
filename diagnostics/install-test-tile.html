@@ -20,6 +20,8 @@ Uninstall removes it. Nothing else on the TV is touched. Use arrow keys to
 choose, OK to press. Do not press anything until you mean it.</p>
 <button id="install">Install test tile</button>
 <button id="uninstall">Uninstall test tile</button>
+<button id="install-launcher">Install launcher (Home)</button>
+<button id="uninstall-launcher">Uninstall launcher</button>
 <button id="list">List installed apps</button>
 <p id="result">Ready.</p>
 <script>
@@ -69,6 +71,27 @@ choose, OK to press. Do not press anything until you mean it.</p>
                '. Check Apps; restart TV if the tile lingers.');
       });
     } catch (e) { report('uninstallApp threw: ' + e); }
+  };
+
+  document.getElementById('install-launcher').onclick = function () {
+    var icon = origin + '/diagnostics/icon.png';
+    var url = origin + '/launcher/index.html';
+    report('Installing launcher -> ' + url + ' ...');
+    try {
+      Hisense_installApp('hisense40r4_home', 'Home', icon, icon, icon, url,
+        function (res) {
+          report('launcher installApp callback: ' + res +
+                 '. Press Home, open Apps, launch "Home".');
+        });
+    } catch (e) { report('launcher installApp threw: ' + e); }
+  };
+
+  document.getElementById('uninstall-launcher').onclick = function () {
+    try {
+      Hisense_uninstallApp('hisense40r4_home', function (res) {
+        report('launcher uninstallApp callback: ' + res);
+      });
+    } catch (e) { report('launcher uninstallApp threw: ' + e); }
   };
 
   document.getElementById('list').onclick = function () {

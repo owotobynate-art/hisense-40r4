@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; width:1280px; height:720px; overflow:hidden;
+         background: linear-gradient(135deg,#0b1220 0%,#12233a 55%,#0d2b26 100%);
+         color:#eef4f8; font-family:sans-serif; }
+  header { padding:44px 64px 10px; display:flex;
+           justify-content:space-between; align-items:flex-end; }
+  #clock { font-size:64px; font-weight:300; line-height:1; }
+  #date { font-size:22px; color:#9fb4c4; margin-top:8px; }
+  #brand { font-size:20px; color:#7ee2a0; letter-spacing:3px; }
+  #grid { padding:30px 64px; }
+  .tile { display:inline-block; width:262px; height:150px; margin:0 18px 18px 0;
+          border-radius:18px; padding:22px; vertical-align:top;
+          background:rgba(255,255,255,0.07);
+          border:3px solid rgba(255,255,255,0.12); }
+  .tile .name { font-size:30px; font-weight:600; }
+  .tile .sub { font-size:17px; color:#9fb4c4; margin-top:8px; }
+  .tile.focused { border-color:#7ee2a0; background:rgba(126,226,160,0.16);
+                  transform:scale(1.045); }
+  footer { position:absolute; bottom:26px; left:64px; right:64px;
+           font-size:17px; color:#7d93a6; display:flex;
+           justify-content:space-between; }
+  #toast { color:#ffd479; }
+</style>
+</head>
+<body>
+<header>
+  <div><div id="clock">--:--</div><div id="date"></div></div>
+  <div id="brand">40R4 HOME</div>
+</header>
+<div id="grid"></div>
+<footer>
+  <span>Arrows move &nbsp;·&nbsp; OK opens</span>
+  <span id="toast"></span>
+</footer>
+<script>
+  // Tile config. cmd = Hisense_StartApp command for stock apps;
+  // url = web app opened in place. Edit freely; order = layout.
+  var TILES = [
+    { name:'Netflix',      sub:'Stock app',  cmd:'netflix' },
+    { name:'YouTube',      sub:'Stock app',  cmd:'youtube' },
+    { name:'Prime Video',  sub:'Stock app',  cmd:'amazon_ignition' },
+    { name:'Plex',         sub:'Web app',    url:'http://plex.tv/web/tv/hisense?mixedContent=1' },
+    { name:'Media',        sub:'USB / DLNA', cmd:'media' },
+    { name:'Browser',      sub:'Stock app',  cmd:'browser' },
+    { name:'Anyview Cast', sub:'Miracast',   cmd:'miracast' },
+    { name:'App Store',    sub:'VIDAA store',url:'https://appstore-vidaa.vidaahub.com/legacy/index-store.html' }
+  ];
+  var COLS = 4, focus = 0, grid = document.getElementById('grid');
+  var els = [];
+
+  TILES.forEach(function (t, i) {
+    var d = document.createElement('div');
+    d.className = 'tile';
+    d.innerHTML = '<div class="name"></div><div class="sub"></div>';
+    d.children[0].textContent = t.name;
+    d.children[1].textContent = t.sub;
+    grid.appendChild(d);
+    els.push(d);
+  });
+
+  function render() {
+    els.forEach(function (el, i) {
+      el.className = 'tile' + (i === focus ? ' focused' : '');
+    });
+  }
+  function toast(msg) {
+    document.getElementById('toast').textContent = msg;
+  }
+  function openTile(t) {
+    toast('Opening ' + t.name + '...');
+    if (t.cmd && typeof Hisense_StartApp === 'function') {
+      try { Hisense_StartApp(t.cmd); return; }
+      catch (e) { toast('StartApp failed: ' + e); return; }
+    }
+    if (t.url) { location.href = t.url; return; }
+    toast('No launch method for ' + t.name +
+          ' (bridge unavailable outside the TV app container).');
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    var k = ev.keyCode, n = TILES.length;
+    if (k === 37) focus = (focus % COLS === 0) ? focus : focus - 1;
+    else if (k === 39) focus = Math.min(focus + 1, n - 1);
+    else if (k === 38) focus = Math.max(focus - COLS, 0);
+    else if (k === 40) focus = Math.min(focus + COLS, n - 1);
+    else if (k === 13) { openTile(TILES[focus]); return; }
+    else return;
+    ev.preventDefault();
+    render();
+  });
+
+  function tick() {
+    var d = new Date(), h = d.getHours(), m = d.getMinutes();
+    document.getElementById('clock').textContent =
+      (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+    document.getElementById('date').textContent =
+      d.toLocaleDateString(undefined,
+        { weekday:'long', day:'numeric', month:'long' });
+  }
+  tick(); setInterval(tick, 10000);
+  render();
+</script>
+</body>
+</html>
