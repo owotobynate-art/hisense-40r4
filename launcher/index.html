@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="launcher-version" content="19">
+<meta name="launcher-version" content="20">
 <title>Home</title>
 <link rel="preload" as="image" href="bg-festive.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
@@ -57,8 +57,10 @@
     width:600px; z-index:6; background:rgba(10,20,16,.72);
     border:1px solid rgba(255,255,255,.3); border-radius:22px;
     padding:26px 30px; }
-  #searchq { font-size:30px; font-weight:300; border-bottom:2px solid
-    rgba(255,255,255,.5); padding-bottom:12px; margin-bottom:18px; }
+  #searchq { font-size:30px; font-weight:300; width:100%;
+    background:transparent; color:#fff; border:none; outline:none;
+    border-bottom:2px solid rgba(255,255,255,.5);
+    padding-bottom:12px; margin-bottom:18px; font-family:inherit; }
   #searchkeys span { display:inline-block; width:52px; height:52px;
     line-height:52px; text-align:center; font-size:22px; margin:0 6px 8px 0;
     border-radius:12px; background:rgba(255,255,255,.10); }
@@ -117,7 +119,7 @@
   <span id="openbtn">▶&nbsp; Open</span> <span id="infobtn">More Info</span>
   <div id="infopanel"></div>
 </div>
-<div id="searchbox"><div id="searchq">Search apps...</div>
+<div id="searchbox"><input id="searchq" type="text" placeholder="Search apps...">
 <div id="searchkeys"></div></div>
 <div id="dockwrap"><div id="dock"></div></div>
 <footer>
@@ -269,7 +271,9 @@
       adding = { step: 'name', name: '' };
       searching = true; query = ''; keyFocus = 0;
       document.getElementById('searchbox').style.display = 'block';
-      document.getElementById('searchq').textContent = 'App name...';
+      qEl.focus();
+      document.getElementById('searchq').value = '';
+      document.getElementById('searchq').placeholder = 'App name...';
       paintSearch();
       toast('Type the app name, then ✓');
       return;
@@ -368,7 +372,7 @@
       else {
         searching = true; query = ''; keyFocus = 0;
         document.getElementById('searchbox').style.display = 'block';
-        paintSearch();
+        paintSearch(); qEl.focus();
       }
       return;
     }
@@ -573,14 +577,15 @@
     if (adding.step === 'name') {
       if (!query) { toast('Type a name first'); return; }
       adding.name = query; adding.step = 'url'; query = 'https://';
-      document.getElementById('searchq').textContent = query;
+      document.getElementById('searchq').value = query;
       toast('Now the website address, then ✓');
       return;
     }
     if (adding.step === 'url') {
       adding.url = query.indexOf('http') === 0 ? query : 'https://' + query;
       adding.step = 'desc'; query = '';
-      document.getElementById('searchq').textContent = 'Description...';
+      document.getElementById('searchq').value = '';
+      document.getElementById('searchq').placeholder = 'Description...';
       toast('Describe the app for More Info, then ✓ (or ✓ to skip)');
       return;
     }
@@ -608,6 +613,15 @@
       c.addAll(['bg-festive.jpg', 'icon.png']).catch(function () {});
     }).catch(function () {});
   }
+  var qEl = document.getElementById('searchq');
+  qEl.addEventListener('input', function () {
+    query = qEl.value;
+    if (!adding && query.length >= 2) doSearch();
+  });
+  qEl.addEventListener('keydown', function (ev) {
+    if (ev.keyCode === 13) { ev.preventDefault(); confirmAdd(); }
+    ev.stopPropagation();
+  });
   tick(); setInterval(tick, 10000);
   weather(); setInterval(weather, 1800000);
   checkHelper(); setInterval(checkHelper, 30000);
