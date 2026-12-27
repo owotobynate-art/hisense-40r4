@@ -149,6 +149,20 @@ Press remote keys to see their codes appear at the bottom.</p>
     }
   }
 
+  // Read-only: dump the JS wrapper source of key bridge functions.
+  // This reveals signatures/origin checks without calling them.
+  data.bridge_sources = {};
+  var srcNames = ['Hisense_installApp', 'Hisense_uninstallApp',
+                  'Hisense_getInstalledApps', 'Hisense_StartApp'];
+  for (var j = 0; j < srcNames.length; j++) {
+    try {
+      data.bridge_sources[srcNames[j]] =
+        String(window[srcNames[j]]).slice(0, 3000);
+    } catch (e) {
+      data.bridge_sources[srcNames[j]] = '(threw: ' + String(e) + ')';
+    }
+  }
+
   // getInstalledApps is callback-style on this build (v2 proved it).
   // Read-only: lists what is installed, changes nothing.
   data.installed_apps = '(no callback within 2.5s)';
