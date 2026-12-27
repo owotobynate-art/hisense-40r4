@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Home</title>
-<meta name="launcher-version" content="4">
+<meta name="launcher-version" content="5">
 <style>
   * { box-sizing: border-box; }
   body { margin:0; width:1280px; height:720px; overflow:hidden;
@@ -59,7 +59,7 @@
 <div id="shelf"><div class="appname"></div><div class="appsub"></div></div>
 <div id="dock"></div>
 <footer>
-  <span>Arrows move &nbsp;·&nbsp; OK opens &nbsp;·&nbsp; Back exits</span>
+  <span>v5 · Arrows move &nbsp;·&nbsp; OK opens &nbsp;·&nbsp; Back exits</span>
   <span id="toast"></span>
 </footer>
 <script>
@@ -234,7 +234,7 @@
     var xhr = new XMLHttpRequest();
     xhr.open('GET', 'https://api.open-meteo.com/v1/forecast?latitude=' +
       lat + '&longitude=' + lon + '&current=temperature_2m,weather_code');
-    xhr.onload = function () {
+    xhr.onload = function () { toast('update check: ' + xhr.status);
       try {
         var c = JSON.parse(xhr.responseText).current;
         var codes = {0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',
@@ -255,7 +255,7 @@
       .getAttribute('content');
     var xhr = new XMLHttpRequest();
     xhr.open('GET', location.pathname + '?check=' + Date.now());
-    xhr.onload = function () {
+    xhr.onload = function () { toast('update check: ' + xhr.status);
       var m = xhr.responseText.match(/launcher-version" content="(\d+)"/);
       if (m && m[1] !== mine) {
         var sep = location.search ? '&' : '?';
@@ -263,6 +263,7 @@
           'v=' + Date.now());
       }
     };
+    xhr.onerror = function () { toast('update check failed'); };
     xhr.send();
   })();
   tick(); setInterval(tick, 10000);
