@@ -83,8 +83,7 @@ Press remote keys to see their codes appear at the bottom.</p>
     'Hisense_GetRegion', 'Hisense_GetCountryCode', 'Hisense_GetCapabilityCode',
     'Hisense_GetFeatureCode', 'Hisense_GetNetworkStatus',
     'Hisense_Get4KSupportState', 'Hisense_GetSupportForHDR',
-    'Hisense_GetMenuLanguageCode', 'Hisense_GetTimeZone',
-    'Hisense_getInstalledApps'
+    'Hisense_GetMenuLanguageCode', 'Hisense_GetTimeZone'
   ];
   data.safe_getters = {};
   for (var i = 0; i < getters.length; i++) {
@@ -124,26 +123,48 @@ Press remote keys to see their codes appear at the bottom.</p>
     })()
   };
 
-  var text = JSON.stringify(data, null, 2);
-  document.getElementById('out').textContent = text;
-
-  // Send a copy to the collector on the owner's own computer (same LAN).
-  // This writes to that computer only, never to the TV.
   var status = document.getElementById('status');
+  var sent = false;
+  function finish() {
+    if (sent) return;
+    sent = true;
+    var text = JSON.stringify(data, null, 2);
+    document.getElementById('out').textContent = text;
+    // Send a copy to the collector on the owner's own computer (same LAN).
+    // This writes to that computer only, never to the TV.
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', '/collect', true);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          status.textContent = (xhr.status === 200)
+            ? 'Saved to your computer. Photograph this screen too, then press Back/Exit.'
+            : 'Could not reach collector (HTTP ' + xhr.status + '). Photograph this screen.';
+        }
+      };
+      xhr.send(text);
+    } catch (e) {
+      status.textContent = 'Collector unreachable. Photograph this screen.';
+    }
+  }
+
+  // getInstalledApps is callback-style on this build (v2 proved it).
+  // Read-only: lists what is installed, changes nothing.
+  data.installed_apps = '(no callback within 2.5s)';
   try {
-    var xhr = new XMLHttpRequest();
-    xhr.open('POST', '/collect', true);
-    xhr.setRequestHeader('Content-Type', 'application/json');
-    xhr.onreadystatechange = function () {
-      if (xhr.readyState === 4) {
-        status.textContent = (xhr.status === 200)
-          ? 'Saved to your computer. Photograph this screen too, then press Back/Exit.'
-          : 'Could not reach collector (HTTP ' + xhr.status + '). Photograph this screen.';
+    window.Hisense_getInstalledApps(function (apps) {
+      try {
+        data.installed_apps = JSON.parse(JSON.stringify(apps));
+      } catch (e) {
+        data.installed_apps = String(apps).slice(0, 8000);
       }
-    };
-    xhr.send(text);
+      finish();
+    });
+    setTimeout(finish, 2500);
   } catch (e) {
-    status.textContent = 'Collector unreachable. Photograph this screen.';
+    data.installed_apps = '(threw: ' + String(e).slice(0, 200) + ')';
+    finish();
   }
 
   var keyLog = [];
