@@ -50,11 +50,20 @@ this tile, and it can be removed with the uninstall page.</p>
   };
   var log = [];
   document.addEventListener('keydown', function (ev) {
-    if (ev.keyCode === 13) {
+    var variants = {
+      49: ['netflix'],
+      50: [JSON.stringify({appId: 'netflix', name: 'Netflix',
+             url: 'netflix', urlType: 37, storeType: 0})],
+      51: ['youtube'],
+      52: ['browser'],
+      53: ['media'],
+      54: ['amazon_ignition']
+    };
+    if (variants[ev.keyCode]) {
       try {
-        var r1 = HiBrowser.loadLibrary('libhspdk-jsx.so');
-        var r2 = HiBrowser.System.startApp('netflix');
-        hb.textContent += ' | loadLibrary=' + r1 + ' startApp=' + r2;
+        HiBrowser.loadLibrary('libhspdk-jsx.so');
+        var r = HiBrowser.System.startApp(variants[ev.keyCode][0]);
+        hb.textContent += ' | key' + (ev.keyCode - 48) + '=' + r;
       } catch (e) { hb.textContent += ' | error: ' + e; }
     }
     log.push('key=' + ev.key + ' keyCode=' + ev.keyCode);
