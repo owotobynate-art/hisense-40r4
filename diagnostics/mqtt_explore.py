@@ -50,7 +50,7 @@ def on_message(c, u, msg):
 
 
 c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=CID)
-c.username_pw_set(USERNAME, PASSWORD)
+c.username_pw_set("hisenseservice", "multimqttservice")
 c.on_connect = on_connect
 c.on_message = on_message
 c.connect(IP, 36669, 60)
