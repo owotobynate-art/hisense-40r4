@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="launcher-version" content="17">
+<meta name="launcher-version" content="18">
 <title>Home</title>
 <link rel="preload" as="image" href="bg-festive.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
@@ -298,11 +298,17 @@
       else if (k === 13) {
         var ch = KEYS[keyFocus];
         if (ch === '✓') { confirmAdd(); return; }
-        query = ch === '<' ? query.slice(0, -1)
-          : query + (adding && adding.step === 'url'
-              ? ch.toLowerCase()
-              : adding && adding.step === 'desc' && query ? ch.toLowerCase()
-              : ch);
+        if (ch === '⇧') {
+          shift = !shift;
+          for (var i2 = 0; i2 < keysEl.children.length; i2++) {
+            var c2 = KEYS[i2];
+            keysEl.children[i2].textContent =
+              /[A-Z]/.test(c2) && !shift ? c2.toLowerCase() : c2;
+          }
+          return;
+        }
+        query = ch === '⌫' ? query.slice(0, -1)
+          : query + (/[A-Z]/.test(ch) && !shift ? ch.toLowerCase() : ch);
         if (!adding && query.length >= 2) doSearch();
       }
       else if (k === 8 || k === 27 || k === 461 || k === 10009) {
@@ -532,11 +538,13 @@
   }
   var searching = false, query = '', keyFocus = 0;
   var adding = null;  // {step:'name'|'url'|'desc', name:'', url:''}
-  var KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./:-_<✓'.split('');
+  var KEYS = ('1234567890' + 'QWERTYUIOP' + 'ASDFGHJKL' +
+    '⇧ZXCVBNM⌫' + './:-_ ✓').split('');
+  var shift = false;
   var keysEl = document.getElementById('searchkeys');
   KEYS.forEach(function (ch) {
     var sp = document.createElement('span');
-    sp.textContent = ch === '<' ? '⌫' : ch; keysEl.appendChild(sp);
+    sp.textContent = ch; keysEl.appendChild(sp);
   });
   function paintSearch() {
     document.getElementById('searchq').textContent = query ||
