@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="launcher-version" content="9">
+<meta name="launcher-version" content="10">
 <title>Home</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -124,7 +124,7 @@
       icon:'<img src="https://cdn.simpleicons.org/youtube/white" width="58" height="58">' },
     { name:'Prime Video', info:'Amazon films and series, included with Prime. Press OK to open.', sub:'Movies, series and more',
       cmd:'amazon_ignition', glow:'#00a8e1',
-      icon:'<img src="https://cdn.simpleicons.org/primevideo/white" width="58" height="58">' },
+      icon:svg('<path d="M12 40c11 9 29 9 40 0M46 32l6 8-11 2" stroke-width="5"/><path d="M22 12v24M22 12c9 0 14 5 14 12s-5 12-14 12" stroke-width="5"/>') },
     { name:'Plex', info:'Your own media library, streamed from your server. Opens the Plex web app.', sub:'Your library, everywhere',
       url:'http://plex.tv/web/tv/hisense?mixedContent=1', glow:'#e5a00d',
       icon:'<img src="https://cdn.simpleicons.org/plex/white" width="58" height="58">' },
@@ -156,11 +156,32 @@
     w.children[1].textContent = t.name;
     dock.appendChild(w); els.push(w);
   });
+  function hexA(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' +
+      (n & 255) + ',' + a + ')';
+  }
+  var zone = 'dock';  // dock | actions | top
+  function renderZones() {
+    document.getElementById('openbtn').style.outline =
+      zone === 'actions' && actionFocus === 0 ? '3px solid #fff' : 'none';
+    document.getElementById('infobtn').style.outline =
+      zone === 'actions' && actionFocus === 1 ? '3px solid #fff' : 'none';
+    document.getElementById('wifi').style.opacity =
+      zone === 'top' && topFocus === 0 ? '1' : '.75';
+    document.getElementById('searchbtn').style.opacity =
+      zone === 'top' && topFocus === 1 ? '1' : '.75';
+    document.getElementById('wifi').style.outline =
+      zone === 'top' && topFocus === 0 ? '2px solid #fff' : 'none';
+    document.getElementById('searchbtn').style.outline =
+      zone === 'top' && topFocus === 1 ? '2px solid #fff' : 'none';
+  }
+  var actionFocus = 0, topFocus = 0;
   function render() {
     els.forEach(function (el, i) {
       el.className = 'tilewrap' + (i === focus ? ' focused' : '');
       el.children[0].style.background = i === focus
-        ? TILES[i].glow + 'd9' : 'rgba(255,255,255,.10)';
+        ? hexA(TILES[i].glow, .85) : 'rgba(255,255,255,.10)';
       el.children[0].style.boxShadow = i === focus
         ? 'inset 0 1px 0 rgba(255,255,255,.4), 0 0 42px ' +
           TILES[i].glow + 'cc, 0 16px 36px rgba(0,0,0,.5)'
@@ -213,20 +234,48 @@
   }
   document.addEventListener('keydown', function (ev) {
     var k = ev.keyCode, n = TILES.length;
-    if (k === 40) { document.getElementById('infopanel').style.display =
-        'block'; return; }
-    else if (k === 38) { document.getElementById('infopanel').style.display =
-        'none'; return; }
-    else if (k === 37) focus = Math.max(focus - 1, 0);
-    else if (k === 39) focus = Math.min(focus + 1, n - 1);
-    else if (k === 13) { openTile(TILES[focus]); return; }
+    if (k === 38) {  // Up: dock -> actions -> top
+      if (zone === 'dock') zone = 'actions';
+      else if (zone === 'actions') zone = 'top';
+      renderZones(); return;
+    }
+    else if (k === 40) {  // Down: top -> actions -> dock
+      if (zone === 'top') zone = 'actions';
+      else if (zone === 'actions') {
+        zone = 'dock';
+        document.getElementById('infopanel').style.display = 'none';
+      }
+      renderZones(); return;
+    }
+    else if (k === 37) {
+      if (zone === 'dock') focus = Math.max(focus - 1, 0);
+      else if (zone === 'actions') actionFocus = 0;
+      else topFocus = 0;
+    }
+    else if (k === 39) {
+      if (zone === 'dock') focus = Math.min(focus + 1, n - 1);
+      else if (zone === 'actions') actionFocus = 1;
+      else topFocus = 1;
+    }
+    else if (k === 13) {
+      if (zone === 'dock') openTile(TILES[focus]);
+      else if (zone === 'actions' && actionFocus === 0)
+        openTile(TILES[focus]);
+      else if (zone === 'actions')
+        document.getElementById('infopanel').style.display = 'block';
+      else if (topFocus === 0)
+        toast(navigator.onLine ? 'Connected to the internet'
+                               : 'No internet connection');
+      else toast('Search coming next');
+      return;
+    }
     else if (k === 8 || k === 27 || k === 461 || k === 10009) {
       toast('Exiting to stock home...');
       try { window.close(); } catch (e) {}
       try { history.back(); } catch (e) {}
       return;
     } else return;
-    ev.preventDefault(); render();
+    ev.preventDefault(); render(); renderZones();
   });
 
   var cv = document.getElementById('bg'), cx = cv.getContext('2d');
@@ -367,9 +416,17 @@
     };
     xhr.send();
   })();
-  document.getElementById('wifi').innerHTML = svg(
-    '<path d="M10 26a34 34 0 0 1 44 0M17 36a24 24 0 0 1 30 0' +
-    'M24 46a14 14 0 0 1 16 0"/><circle cx="32" cy="55" r="3" fill="#fff"/>');
+  function paintWifi() {
+    var on = navigator.onLine;
+    document.getElementById('wifi').innerHTML = svg(
+      '<path d="M10 26a34 34 0 0 1 44 0M17 36a24 24 0 0 1 30 0' +
+      'M24 46a14 14 0 0 1 16 0"/><circle cx="32" cy="55" r="3" fill="#fff"/>' +
+      (on ? '' : '<path d="M12 12l40 40" stroke="#ff5a5a" stroke-width="6"/>'));
+  }
+  paintWifi();
+  window.addEventListener('online', paintWifi);
+  window.addEventListener('offline', paintWifi);
+  setInterval(paintWifi, 15000);
   document.getElementById('searchbtn').innerHTML = svg(
     '<circle cx="28" cy="28" r="16"/><path d="M40 40l14 14"/>');
   function wxIcon(code, night) {
