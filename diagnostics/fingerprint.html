@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>40R4 fingerprint (read-only)</title>
+<style>
+  body { background:#101418; color:#e8eef4; font-family:sans-serif; margin:40px; }
+  h1 { font-size:34px; } p { font-size:20px; color:#9fb4c4; }
+  pre { font-size:17px; line-height:1.45; white-space:pre-wrap; word-break:break-all;
+        background:#171e26; padding:24px; border-radius:12px; }
+  #status { font-size:22px; color:#7ee2a0; }
+</style>
+</head>
+<body>
+<h1>Hisense 40R4 — read-only fingerprint</h1>
+<p>This page only <b>reads</b> browser/device information. It installs nothing,
+writes nothing to the TV, and calls no Hisense install/file functions.
+Press remote keys to see their codes appear at the bottom.</p>
+<p id="status">Collecting…</p>
+<pre id="out"></pre>
+<pre id="keys">Remote key codes will appear here.</pre>
+<script>
+(function () {
+  var data = { collected_at: new Date().toISOString() };
+
+  data.user_agent = navigator.userAgent;
+  data.platform = navigator.platform || null;
+  data.language = navigator.language || null;
+  data.screen = { width: screen.width, height: screen.height,
+                  avail_width: screen.availWidth, avail_height: screen.availHeight,
+                  color_depth: screen.colorDepth, pixel_ratio: window.devicePixelRatio || null };
+  data.viewport = { inner_width: window.innerWidth, inner_height: window.innerHeight };
+  data.hardware_concurrency = navigator.hardwareConcurrency || null;
+  data.device_memory_gb = navigator.deviceMemory || null;
+  if (window.performance && performance.memory) {
+    data.js_heap = { limit: performance.memory.jsHeapSizeLimit,
+                     total: performance.memory.totalJSHeapSize };
+  }
+
+  // WebGL renderer string often identifies the GPU/SoC family.
+  try {
+    var canvas = document.createElement('canvas');
+    var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (gl) {
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      data.webgl = {
+        vendor: gl.getParameter(gl.VENDOR),
+        renderer: gl.getParameter(gl.RENDERER),
+        unmasked_vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : null,
+        unmasked_renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : null,
+        version: gl.getParameter(gl.VERSION),
+        max_texture_size: gl.getParameter(gl.MAX_TEXTURE_SIZE)
+      };
+    } else { data.webgl = null; }
+  } catch (e) { data.webgl_error = String(e); }
+
+  // Enumerate VIDAA bridge objects/functions BY NAME ONLY.
+  // We deliberately do not invoke any of them in Phase 2.
+  var names = [];
+  for (var k in window) {
+    if (/^(Hisense|HiUtils|hi[A-Z_])/.test(k)) {
+      var t;
+      try { t = typeof window[k]; } catch (e) { t = 'inaccessible'; }
+      names.push(k + ' : ' + t);
+    }
+  }
+  names.sort();
+  data.vidaa_bridge_names = names;
+
+  // Feature probes (pure JS, no device calls).
+  data.features = {
+    fetch: typeof fetch === 'function',
+    promise: typeof Promise === 'function',
+    arrow_fn: true, // this script parsed, but arrow fns are not used above
+    local_storage: (function(){ try { return !!window.localStorage; } catch(e){ return false; } })(),
+    indexed_db: !!window.indexedDB,
+    web_socket: typeof WebSocket === 'function',
+    media_source: typeof window.MediaSource === 'function',
+    video_codecs: (function () {
+      var v = document.createElement('video');
+      if (!v.canPlayType) return null;
+      return {
+        h264: v.canPlayType('video/mp4; codecs="avc1.42E01E"'),
+        hevc: v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'),
+        vp9:  v.canPlayType('video/webm; codecs="vp9"'),
+        av1:  v.canPlayType('video/mp4; codecs="av01.0.05M.08"')
+      };
+    })()
+  };
+
+  var text = JSON.stringify(data, null, 2);
+  document.getElementById('out').textContent = text;
+
+  // Send a copy to the collector on the owner's own computer (same LAN).
+  // This writes to that computer only, never to the TV.
+  var status = document.getElementById('status');
+  try {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/collect', true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        status.textContent = (xhr.status === 200)
+          ? 'Saved to your computer. Photograph this screen too, then press Back/Exit.'
+          : 'Could not reach collector (HTTP ' + xhr.status + '). Photograph this screen.';
+      }
+    };
+    xhr.send(text);
+  } catch (e) {
+    status.textContent = 'Collector unreachable. Photograph this screen.';
+  }
+
+  var keyLog = [];
+  document.addEventListener('keydown', function (ev) {
+    keyLog.push('key=' + ev.key + ' keyCode=' + ev.keyCode + ' which=' + ev.which);
+    if (keyLog.length > 12) keyLog.shift();
+    document.getElementById('keys').textContent = keyLog.join('\n');
+  });
+})();
+</script>
+</body>
+</html>
