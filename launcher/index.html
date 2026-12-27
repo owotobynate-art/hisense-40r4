@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="launcher-version" content="10">
+<meta name="launcher-version" content="11">
 <title>Home</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -60,6 +60,7 @@
   #dock { white-space:nowrap; transition:transform .35s; }
   .tilewrap { display:inline-block; width:118px; margin-right:20px;
     text-align:center; vertical-align:top; }
+  .tilewrap { transition:transform .18s; }
   .tile { width:118px; height:118px; border-radius:22px; position:relative;
     background:rgba(255,255,255,.10);
     border:1px solid rgba(255,255,255,.28);
@@ -69,8 +70,7 @@
   .tile svg { width:58px; height:58px; }
   .tilewrap .tname { font-size:17px; margin-top:10px; color:#f2f5f7;
     text-shadow:0 1px 8px rgba(0,0,0,.7); }
-  .tilewrap.focused .tile { transform:scale(1.10);
-    border-color:#fff; background:rgba(255,255,255,.18); }
+
   footer { position:absolute; bottom:14px; left:0; right:0;
     font-size:14px; letter-spacing:2px; color:rgba(255,255,255,.75);
     text-align:center; }
@@ -163,29 +163,52 @@
   }
   var zone = 'dock';  // dock | actions | top
   function renderZones() {
-    document.getElementById('openbtn').style.outline =
-      zone === 'actions' && actionFocus === 0 ? '3px solid #fff' : 'none';
-    document.getElementById('infobtn').style.outline =
-      zone === 'actions' && actionFocus === 1 ? '3px solid #fff' : 'none';
-    document.getElementById('wifi').style.opacity =
-      zone === 'top' && topFocus === 0 ? '1' : '.75';
-    document.getElementById('searchbtn').style.opacity =
-      zone === 'top' && topFocus === 1 ? '1' : '.75';
-    document.getElementById('wifi').style.outline =
-      zone === 'top' && topFocus === 0 ? '2px solid #fff' : 'none';
-    document.getElementById('searchbtn').style.outline =
-      zone === 'top' && topFocus === 1 ? '2px solid #fff' : 'none';
+    var g = TILES[focus].glow;
+    var ob = document.getElementById('openbtn');
+    var ib = document.getElementById('infobtn');
+    ob.style.background = zone === 'actions' && actionFocus === 0
+      ? g : '#fff';
+    ob.style.color = zone === 'actions' && actionFocus === 0
+      ? '#fff' : '#111';
+    ob.style.boxShadow = zone === 'actions' && actionFocus === 0
+      ? '0 0 34px ' + hexA(g, .8) : 'none';
+    ib.style.background = zone === 'actions' && actionFocus === 1
+      ? 'linear-gradient(160deg,' + hexA(g, .6) + ',' + hexA(g, .2) + ')'
+      : 'rgba(255,255,255,.12)';
+    ib.style.borderColor = zone === 'actions' && actionFocus === 1
+      ? '#fff' : 'rgba(255,255,255,.4)';
+    ib.style.boxShadow = zone === 'actions' && actionFocus === 1
+      ? '0 0 34px ' + hexA(g, .8) : 'none';
+    ['wifi', 'searchbtn'].forEach(function (id, i) {
+      var el = document.getElementById(id);
+      var on = zone === 'top' && topFocus === i;
+      el.style.background = on
+        ? 'linear-gradient(160deg,' + hexA(g, .65) + ',' + hexA(g, .25) + ')'
+        : 'transparent';
+      el.style.borderRadius = '50%';
+      el.style.padding = '10px';
+      el.style.boxShadow = on ? '0 0 30px ' + hexA(g, .8) : 'none';
+      el.style.opacity = on ? '1' : '.8';
+    });
+    render();
   }
   var actionFocus = 0, topFocus = 0;
   function render() {
     els.forEach(function (el, i) {
       el.className = 'tilewrap' + (i === focus ? ' focused' : '');
-      el.children[0].style.background = i === focus
-        ? hexA(TILES[i].glow, .85) : 'rgba(255,255,255,.10)';
-      el.children[0].style.boxShadow = i === focus
-        ? 'inset 0 1px 0 rgba(255,255,255,.4), 0 0 42px ' +
-          TILES[i].glow + 'cc, 0 16px 36px rgba(0,0,0,.5)'
+      el.children[0].style.background = (i === focus && zone === 'dock')
+        ? 'linear-gradient(160deg,' + hexA(TILES[i].glow, .55) + ',' +
+          hexA(TILES[i].glow, .18) + ' 60%,rgba(255,255,255,.08))'
+        : 'rgba(255,255,255,.10)';
+      el.children[0].style.boxShadow = (i === focus && zone === 'dock')
+        ? 'inset 0 1px 0 rgba(255,255,255,.55), inset 0 -14px 28px ' +
+          hexA(TILES[i].glow, .45) + ', 0 0 46px ' +
+          hexA(TILES[i].glow, .65) + ', 0 16px 36px rgba(0,0,0,.5)'
         : 'inset 0 1px 0 rgba(255,255,255,.35)';
+      el.children[0].style.borderColor = (i === focus && zone === 'dock')
+        ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.28)';
+      el.style.transform = (i === focus && zone === 'dock')
+        ? 'scale(1.10)' : 'scale(1)';
     });
     var t = TILES[focus];
     document.querySelector('#featured .appname').textContent = t.name;
