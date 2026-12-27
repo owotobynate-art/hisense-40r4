@@ -91,6 +91,11 @@ class Handler(BaseHTTPRequestHandler):
             mq.publish(f"/remoteapp/tv/ui_service/{CID}/data/applist", "")
             with lock:
                 self._send(state["apps"] or "[]")
+        elif u.path == "/ping.gif":
+            gif = bytes.fromhex(
+                "47494638396101000100800000000000ffffff21f9040100000000"
+                "2c00000000010001000002024401003b")
+            self._send(gif, "image/gif")
         elif u.path == "/state":
             with lock:
                 self._send(json.dumps(state["last"]))

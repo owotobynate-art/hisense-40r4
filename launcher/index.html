@@ -72,23 +72,38 @@
   function toast(msg) {
     document.getElementById('toast').textContent = msg;
   }
+  // Helper host: ?h=<ip> once (saved), else page host if local,
+  // else last-resort default. Page may be hosted online (Pages).
+  function helperHost() {
+    var m = location.search.match(/[?&]h=([^&]+)/);
+    if (m) { try { localStorage.setItem('helperHost', m[1]); } catch (e) {} }
+    var host = null;
+    try { host = localStorage.getItem('helperHost'); } catch (e) {}
+    if (!host) host = /^(192\.168\.|10\.|172\.)/.test(location.hostname)
+      ? location.hostname : '192.168.18.7';
+    return host;
+  }
+  var helperUp = null;
+  function checkHelper() {
+    var img = new Image();
+    img.onload = function () { helperUp = true; };
+    img.onerror = function () {
+      helperUp = false;
+      toast('Helper offline — web tiles work; native apps via stock Home');
+    };
+    img.src = 'http://' + helperHost() + ':8090/ping.gif?t=' + Date.now();
+  }
   function openTile(t) {
     toast('Opening ' + t.name + '...');
     if (t.cmd) {
-      // Native apps launch via the LAN bridge helper (plain MQTT).
-      // Helper host: ?h=<ip> once (saved), else page host if local,
-      // else last-resort default. Page may be hosted online (Pages).
-      var m = location.search.match(/[?&]h=([^&]+)/);
-      if (m) { try { localStorage.setItem('helperHost', m[1]); } catch (e) {} }
-      var host = null;
-      try { host = localStorage.getItem('helperHost'); } catch (e) {}
-      if (!host) host = /^(192\.168\.|10\.|172\.)/.test(location.hostname)
-        ? location.hostname : '192.168.18.7';
-      var helper = 'http://' + host + ':8090/launch?app=' +
-        encodeURIComponent(t.cmd) + '&name=' + encodeURIComponent(t.name);
       var img = new Image();  // fire-and-forget, no CORS issues
-      img.src = helper;
-      setTimeout(function () { toast(''); }, 3000);
+      img.onerror = function () {
+        toast('Helper unreachable — press Home, open ' + t.name +
+              ' from stock apps');
+      };
+      img.src = 'http://' + helperHost() + ':8090/launch?app=' +
+        encodeURIComponent(t.cmd) + '&name=' + encodeURIComponent(t.name);
+      setTimeout(function () { toast(''); }, 4000);
       return;
     }
     if (t.url) { location.href = t.url; return; }
@@ -102,6 +117,13 @@
     else if (k === 38) focus = Math.max(focus - COLS, 0);
     else if (k === 40) focus = Math.min(focus + COLS, n - 1);
     else if (k === 13) { openTile(TILES[focus]); return; }
+    else if (k === 8 || k === 27 || k === 461 || k === 10009) {
+      // Back: never trap the user. Try to leave; Home button always works.
+      toast('Exiting to stock home...');
+      try { window.close(); } catch (e) {}
+      try { history.back(); } catch (e) {}
+      return;
+    }
     else return;
     ev.preventDefault();
     render();
@@ -116,6 +138,7 @@
         { weekday:'long', day:'numeric', month:'long' });
   }
   tick(); setInterval(tick, 10000);
+  checkHelper(); setInterval(checkHelper, 30000);
   render();
 </script>
 </body>
