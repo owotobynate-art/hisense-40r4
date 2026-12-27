@@ -67,6 +67,42 @@ Press remote keys to see their codes appear at the bottom.</p>
   names.sort();
   data.vidaa_bridge_names = names;
 
+  // Names inside the Hisense object too (names only, nothing invoked).
+  try {
+    var inner = [];
+    for (var p in window.Hisense) inner.push(p + ' : ' + typeof window.Hisense[p]);
+    inner.sort();
+    data.hisense_object_names = inner;
+  } catch (e) { data.hisense_object_error = String(e); }
+
+  // Phase 2b: call ONLY documented read-only identity getters.
+  // Deliberately NOT called: install/uninstall/start/file/dir functions,
+  // device/ad IDs, parental PIN, password dialogs.
+  var getters = [
+    'Hisense_GetModelName', 'Hisense_GetFirmWareVersion', 'Hisense_GetBrand',
+    'Hisense_GetRegion', 'Hisense_GetCountryCode', 'Hisense_GetCapabilityCode',
+    'Hisense_GetFeatureCode', 'Hisense_GetNetworkStatus',
+    'Hisense_Get4KSupportState', 'Hisense_GetSupportForHDR',
+    'Hisense_GetMenuLanguageCode', 'Hisense_GetTimeZone',
+    'Hisense_getInstalledApps'
+  ];
+  data.safe_getters = {};
+  for (var i = 0; i < getters.length; i++) {
+    var name = getters[i];
+    if (typeof window[name] !== 'function') {
+      data.safe_getters[name] = '(absent)';
+      continue;
+    }
+    try {
+      var v = window[name]();
+      var s = (typeof v === 'string') ? v : JSON.stringify(v);
+      data.safe_getters[name] = (s === undefined) ? '(undefined)'
+        : String(s).slice(0, 4000);
+    } catch (e) {
+      data.safe_getters[name] = '(threw: ' + String(e).slice(0, 200) + ')';
+    }
+  }
+
   // Feature probes (pure JS, no device calls).
   data.features = {
     fetch: typeof fetch === 'function',
