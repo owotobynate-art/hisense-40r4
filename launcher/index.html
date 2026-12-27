@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="launcher-version" content="16">
+<meta name="launcher-version" content="17">
 <title>Home</title>
 <link rel="preload" as="image" href="bg-festive.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
@@ -166,7 +166,7 @@
     saved.forEach(function (a) {
       TILES.splice(TILES.length - 1, 0, {
         name: a.name, sub: a.url, url: a.url, glow: '#2f9e63',
-        info: 'Your web app: ' + a.url,
+        info: a.desc || ('Your web app: ' + a.url),
         icon: svg('<circle cx="32" cy="32" r="24"/>' +
           '<path d="M8 32h48M32 8c8 8 8 40 0 48M32 8c-8 8-8 40 0 48"/>') });
     });
@@ -300,7 +300,9 @@
         if (ch === '✓') { confirmAdd(); return; }
         query = ch === '<' ? query.slice(0, -1)
           : query + (adding && adding.step === 'url'
-              ? ch.toLowerCase() : ch);
+              ? ch.toLowerCase()
+              : adding && adding.step === 'desc' && query ? ch.toLowerCase()
+              : ch);
         if (!adding && query.length >= 2) doSearch();
       }
       else if (k === 8 || k === 27 || k === 461 || k === 10009) {
@@ -529,7 +531,7 @@
     document.getElementById('wxicon').innerHTML = svg(inner);
   }
   var searching = false, query = '', keyFocus = 0;
-  var adding = null;  // {step:'name'|'url', name:''}
+  var adding = null;  // {step:'name'|'url'|'desc', name:'', url:''}
   var KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./:-_<✓'.split('');
   var keysEl = document.getElementById('searchkeys');
   KEYS.forEach(function (ch) {
@@ -556,12 +558,18 @@
       toast('Now the website address, then ✓');
       return;
     }
-    var url = query;
-    if (url.indexOf('http') !== 0) url = 'https://' + url;
+    if (adding.step === 'url') {
+      adding.url = query.indexOf('http') === 0 ? query : 'https://' + query;
+      adding.step = 'desc'; query = '';
+      document.getElementById('searchq').textContent = 'Description...';
+      toast('Describe the app for More Info, then ✓ (or ✓ to skip)');
+      return;
+    }
+    var url = adding.url;
     var list = [];
     try { list = JSON.parse(localStorage.getItem('customApps') || '[]'); }
     catch (e) {}
-    list.push({ name: adding.name, url: url });
+    list.push({ name: adding.name, url: url, desc: query });
     try { localStorage.setItem('customApps', JSON.stringify(list)); }
     catch (e) {}
     toast(adding.name + ' added — reopening Home to show it');
