@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <title>Home</title>
-<meta name="launcher-version" content="6">
+<meta name="launcher-version" content="7">
 <style>
   * { box-sizing: border-box; }
   body { margin:0; width:1280px; height:720px; overflow:hidden;
@@ -25,11 +25,11 @@
   #shelf { position:relative; padding:26px 88px 4px; height:118px; }
   #shelf .appname { font-size:54px; font-weight:700; letter-spacing:-.5px; }
   #shelf .appsub { font-size:20px; color:#c4d4c8; margin-top:2px; }
-  #dock { position:relative; margin:6px 64px 0; padding:22px 24px 8px;
+  #dock { position:absolute; left:64px; right:64px; bottom:64px; padding:20px 18px 6px;
           border-radius:28px; background:rgba(255,255,255,.07);
           border:1px solid rgba(255,255,255,.14);
           box-shadow:0 24px 60px rgba(0,0,0,.45); }
-  .tile { display:inline-block; width:256px; height:144px;
+  .tile { display:inline-block; width:128px; height:150px;
           margin:0 14px 14px 0; border-radius:20px; padding:18px;
           vertical-align:top; position:relative; overflow:hidden;
           border:1px solid rgba(255,255,255,.22);
@@ -46,7 +46,7 @@
           box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
           padding:11px; position:relative; }
   .tile svg { width:36px; height:36px; }
-  .tile .name { font-size:25px; font-weight:600; margin-top:12px;
+  .tile .name { font-size:19px; font-weight:600; margin-top:12px;
           position:relative; text-shadow:0 1px 8px rgba(0,0,0,.6); }
   .tile.focused { border-color:rgba(255,255,255,.95);
                   transform:scale(1.07) translateY(-4px);
@@ -71,7 +71,7 @@
 <div id="shelf"><div class="appname"></div><div class="appsub"></div></div>
 <div id="dock"></div>
 <footer>
-  <span>v6 · Arrows move &nbsp;·&nbsp; OK opens &nbsp;·&nbsp; Back exits</span>
+  <span>v7 · Arrows move &nbsp;·&nbsp; OK opens &nbsp;·&nbsp; Back exits</span>
   <span id="toast"></span>
 </footer>
 <script>
@@ -114,7 +114,7 @@
       icon:svg('<path d="M14 26l18-14 18 14M18 26v22M32 26v22M46 26v22' +
                'M12 54h40"/>') }
   ];
-  var COLS = 4, focus = 0, dock = document.getElementById('dock'), els = [];
+  var COLS = 8, focus = 0, dock = document.getElementById('dock'), els = [];
   TILES.forEach(function (t) {
     var d = document.createElement('div');
     d.className = 'tile'; d.style.background = t.bg;
@@ -197,35 +197,86 @@
     if (m >= 8 && m <= 10) return 'autumn';
     return 'winter';
   }
+  var drops = [], clouds = [];
+  for (var j = 0; j < 160; j++) drops.push({
+    x: Math.random() * 1280, y: Math.random() * 720,
+    s: 9 + Math.random() * 9 });
+  for (var j2 = 0; j2 < 7; j2++) clouds.push({
+    x: Math.random() * 1400 - 100, y: 30 + Math.random() * 170,
+    w: 220 + Math.random() * 260, s: .12 + Math.random() * .25 });
   function paint() {
-    var d = new Date(), h = d.getHours(), s = season(d);
-    var pal = {
-      festive: ['#04120c', '#0a2a1a', '#7a5a14'],
-      winter:  ['#050914', '#0b1a2e', '#1d4e79'],
-      spring:  ['#07160e', '#0e3320', '#2e7d4f'],
-      summer:  ['#0a1c2e', '#12456b', '#1d7a8c'],
-      autumn:  ['#180d06', '#3d1e08', '#a85a14']
-    }[s];
-    if (h >= 5 && h < 8) pal = ['#1b1030', '#4a2350', '#c96f2e'];
-    else if (h >= 16 && h < 19) pal = ['#160f2e', '#4a1e3f', '#c2512e'];
+    var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+    var ssn = season(d), wx = window._wx;
     cx.clearRect(0, 0, 1280, 720);
-    if (s === 'festive' || s === 'winter') {
-      cx.fillStyle = 'rgba(255,255,255,.75)';
+    // Light temperature tint by hour
+    var tint = null;
+    if (h >= 5 && h < 8) tint = 'rgba(255,150,60,.14)';
+    else if (h >= 8 && h < 16) tint = 'rgba(140,190,255,.07)';
+    else if (h >= 16 && h < 19.5) tint = 'rgba(255,110,50,.16)';
+    else tint = 'rgba(10,20,60,.18)';
+    cx.fillStyle = tint; cx.fillRect(0, 0, 1280, 720);
+    // Sun (6-18) / Moon (18-6) arc
+    var day = h >= 6 && h < 18;
+    var t = day ? (h - 6) / 12 : ((h + 24 - 18) % 24) / 12;
+    var bx = 140 + t * 1000, by = 330 - Math.sin(t * Math.PI) * 240;
+    var halo = cx.createRadialGradient(bx, by, 0, bx, by, day ? 190 : 150);
+    halo.addColorStop(0, day ? 'rgba(255,214,120,.75)'
+                             : 'rgba(230,238,255,.55)');
+    halo.addColorStop(1, 'rgba(255,214,120,0)');
+    cx.fillStyle = halo;
+    cx.beginPath(); cx.arc(bx, by, day ? 190 : 150, 0, 6.29); cx.fill();
+    var body = cx.createRadialGradient(bx - 14, by - 14, 6, bx, by, 52);
+    if (day) { body.addColorStop(0, '#fff7dd'); body.addColorStop(1, '#ffc94d'); }
+    else { body.addColorStop(0, '#ffffff'); body.addColorStop(1, '#c9d4e8'); }
+    cx.fillStyle = body;
+    cx.beginPath(); cx.arc(bx, by, 52, 0, 6.29); cx.fill();
+    if (!day) {  // moon shading
+      cx.fillStyle = 'rgba(160,175,200,.35)';
+      [[-16,-8,11],[14,12,8],[4,-22,6],[-6,20,7]].forEach(function (c) {
+        cx.beginPath(); cx.arc(bx + c[0], by + c[1], c[2], 0, 6.29); cx.fill();
+      });
+    }
+    // Clouds when overcast / rain / fog
+    if (wx === 2 || wx === 3 || wx === 45 || (wx >= 51 && wx <= 82)) {
+      clouds.forEach(function (c) {
+        var cg = cx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.w / 2);
+        cg.addColorStop(0, 'rgba(210,220,230,.20)');
+        cg.addColorStop(1, 'rgba(210,220,230,0)');
+        cx.fillStyle = cg;
+        cx.beginPath(); cx.arc(c.x, c.y, c.w / 2, 0, 6.29); cx.fill();
+        c.x += c.s; if (c.x - c.w / 2 > 1280) c.x = -c.w / 2;
+      });
+    }
+    // Fog banks
+    if (wx === 45 || wx === 48) {
+      for (var f = 0; f < 4; f++) {
+        var fy = 380 + f * 80 + Math.sin(Date.now() / 4000 + f) * 12;
+        var fg = cx.createLinearGradient(0, fy - 50, 0, fy + 50);
+        fg.addColorStop(0, 'rgba(220,228,235,0)');
+        fg.addColorStop(.5, 'rgba(220,228,235,.28)');
+        fg.addColorStop(1, 'rgba(220,228,235,0)');
+        cx.fillStyle = fg; cx.fillRect(0, fy - 50, 1280, 100);
+      }
+    }
+    // Rain
+    if (wx >= 51 && wx <= 82 || wx >= 95) {
+      cx.strokeStyle = 'rgba(180,205,235,.55)'; cx.lineWidth = 1.6;
+      cx.beginPath();
+      drops.forEach(function (r) {
+        cx.moveTo(r.x, r.y); cx.lineTo(r.x - 3, r.y + 16);
+        r.y += r.s; r.x -= 1.2;
+        if (r.y > 724) { r.y = -18; r.x = Math.random() * 1320; }
+      });
+      cx.stroke();
+    }
+    // Snow (seasonal, or weather says so)
+    if (ssn === 'festive' || ssn === 'winter' || (wx >= 71 && wx <= 77)) {
+      cx.fillStyle = 'rgba(255,255,255,.8)';
       flakes.forEach(function (f) {
         cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.29); cx.fill();
         f.y += f.s; f.x += Math.sin(f.drift += .008) * .35;
         if (f.y > 724) { f.y = -4; f.x = Math.random() * 1280; }
       });
-    }
-    if (s === 'festive') {  // warm gold bokeh, restrained
-      for (var i = 0; i < 14; i++) {
-        var bx = (i * 173) % 1280, by = (i * 97) % 300;
-        var rg = cx.createRadialGradient(bx, by, 0, bx, by, 46);
-        rg.addColorStop(0, 'rgba(245,197,24,.20)');
-        rg.addColorStop(1, 'rgba(245,197,24,0)');
-        cx.fillStyle = rg;
-        cx.beginPath(); cx.arc(bx, by, 46, 0, 6.29); cx.fill();
-      }
     }
     requestAnimationFrame(paint);
   }
@@ -250,7 +301,7 @@
     xhr.onload = function () { toast('update check: ' + xhr.status);
       try {
         var c = JSON.parse(xhr.responseText).current;
-        var codes = {0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',
+        window._wx = c.weather_code; var codes = {0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',
           3:'Overcast',45:'Fog',51:'Light drizzle',61:'Rain',63:'Rain',
           65:'Heavy rain',80:'Showers',95:'Thunderstorm'};
         document.querySelector('#weather .temp').textContent =
