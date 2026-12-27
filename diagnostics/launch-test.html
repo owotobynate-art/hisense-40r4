@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Launch method test</title>
+<style>
+  body { background:#101418; color:#e8eef4; font-family:sans-serif; margin:48px 72px; }
+  h1 { font-size:32px; } p { font-size:20px; color:#9fb4c4; line-height:1.5; }
+  button { display:block; font-size:23px; padding:14px 28px; margin:12px 0;
+           border-radius:12px; border:3px solid #3a4a5a;
+           background:#1b2634; color:#e8eef4; text-align:left; }
+  button:focus { border-color:#7ee2a0; background:#23402f; outline:none; }
+  #result { font-size:22px; color:#ffd479; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Launch method test (Netflix)</h1>
+<p>Try each in order. If Netflix opens, note which button did it, press
+Back/Home to return, and tell Muse. Wait ~5 seconds between tries.</p>
+<div id="btns"></div>
+<p id="result">Ready.</p>
+<script>
+  var result = document.getElementById('result');
+  function report(msg) {
+    result.textContent = msg;
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', '/collect', true);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.send(JSON.stringify({ launch_test: msg,
+                                at: new Date().toISOString() }));
+    } catch (e) {}
+  }
+  var TESTS = [
+    ['1. StartApp("netflix")', function () { Hisense_StartApp('netflix'); }],
+    ['2. StartApp(JSON app)', function () {
+       Hisense_StartApp(JSON.stringify({AppName:'Netflix', URL:'netflix',
+         StartCommand:'netflix', UrlType:37})); }],
+    ['3. StartApp("Netflix") capitalised', function () {
+       Hisense_StartApp('Netflix'); }],
+    ['4. location.href = "netflix"', function () {
+       location.href = 'netflix'; }],
+    ['5. StartApp("youtube")', function () { Hisense_StartApp('youtube'); }],
+    ['6. StartApp("browser")', function () { Hisense_StartApp('browser'); }],
+    ['7. StartApp(web URL youtube.com/tv)', function () {
+       Hisense_StartApp('https://www.youtube.com/tv'); }]
+  ];
+  var wrap = document.getElementById('btns');
+  TESTS.forEach(function (t, i) {
+    var b = document.createElement('button');
+    b.textContent = t[0];
+    b.onclick = function () {
+      report('Trying ' + t[0] + ' ...');
+      try { t[1](); report('Called ' + t[0] + ' — did anything open?'); }
+      catch (e) { report(t[0] + ' threw: ' + e); }
+    };
+    wrap.appendChild(b);
+    if (i === 0) b.focus();
+  });
+</script>
+</body>
+</html>
