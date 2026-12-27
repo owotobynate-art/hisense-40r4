@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Install / uninstall test tile</title>
+<style>
+  body { background:#101418; color:#e8eef4; font-family:sans-serif; margin:40px; }
+  h1 { font-size:34px; } p { font-size:21px; color:#9fb4c4; line-height:1.5; }
+  button { font-size:26px; padding:18px 34px; margin:14px 14px 14px 0;
+           border-radius:12px; border:3px solid #3a4a5a;
+           background:#1b2634; color:#e8eef4; }
+  button:focus { border-color:#7ee2a0; background:#23402f; outline:none; }
+  #result { font-size:24px; color:#ffd479; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Test tile install / uninstall</h1>
+<p>Install adds ONE tile ("40R4 Test") pointing at a page on this computer.
+Uninstall removes it. Nothing else on the TV is touched. Use arrow keys to
+choose, OK to press. Do not press anything until you mean it.</p>
+<button id="install">Install test tile</button>
+<button id="uninstall">Uninstall test tile</button>
+<button id="list">List installed apps</button>
+<p id="result">Ready.</p>
+<script>
+  var APP_ID = 'hisense40r4_test';
+  var origin = location.protocol + '//' + location.host;
+  var result = document.getElementById('result');
+
+  function report(msg) {
+    result.textContent = msg;
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', '/collect', true);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.send(JSON.stringify({ install_test: msg,
+                                at: new Date().toISOString() }));
+    } catch (e) {}
+  }
+
+  document.getElementById('install').onclick = function () {
+    if (typeof Hisense_installApp !== 'function') {
+      report('Hisense_installApp not available in this browser context.');
+      return;
+    }
+    var icon = origin + '/diagnostics/icon.png';
+    var url = origin + '/diagnostics/test-tile.html';
+    report('Installing ' + APP_ID + ' -> ' + url + ' ...');
+    try {
+      Hisense_installApp(APP_ID, '40R4 Test', icon, icon, icon, url,
+        function (res) {
+          report('installApp callback: ' + res +
+                 ' (0 = success by convention). Now press Home and look ' +
+                 'for the "40R4 Test" tile in Apps. You may need to ' +
+                 'restart the TV for it to appear.');
+        });
+    } catch (e) { report('installApp threw: ' + e); }
+  };
+
+  document.getElementById('uninstall').onclick = function () {
+    if (typeof Hisense_uninstallApp !== 'function') {
+      report('Hisense_uninstallApp not available.');
+      return;
+    }
+    report('Uninstalling ' + APP_ID + ' ...');
+    try {
+      Hisense_uninstallApp(APP_ID, function (res) {
+        report('uninstallApp callback: ' + res +
+               '. Check Apps; restart TV if the tile lingers.');
+      });
+    } catch (e) { report('uninstallApp threw: ' + e); }
+  };
+
+  document.getElementById('list').onclick = function () {
+    try {
+      Hisense_getInstalledApps(function (err, apps) {
+        report('getInstalledApps err=' + (err ? err.message : 'null') +
+               '\n' + String(apps).slice(0, 3000));
+      });
+    } catch (e) { report('getInstalledApps threw: ' + e); }
+  };
+
+  document.getElementById('list').focus();
+</script>
+</body>
+</html>

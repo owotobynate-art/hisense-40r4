@@ -30,6 +30,25 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(PAGE)
             print(f"[serve] fingerprint page -> {self.client_address[0]}")
+            return
+        # Static files from the repo (diagnostics/, launcher/) so installed
+        # tiles can load pages/icons from this computer.
+        rel = self.path.split("?")[0].lstrip("/")
+        target = (HERE.parent / rel).resolve()
+        if (rel.startswith(("diagnostics/", "launcher/"))
+                and rel.endswith((".html", ".png", ".js", ".css"))
+                and target.is_file()
+                and HERE.parent.resolve() in target.parents):
+            body = target.read_bytes()
+            ctype = ("text/html; charset=utf-8" if rel.endswith(".html")
+                     else "image/png" if rel.endswith(".png")
+                     else "application/octet-stream")
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            print(f"[serve] {rel} -> {self.client_address[0]}")
         else:
             self.send_error(404)
 

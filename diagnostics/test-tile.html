@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>40R4 Test Tile</title>
+<style>
+  body { background:#0d1420; color:#e8eef4; font-family:sans-serif;
+         margin:0; padding:60px; }
+  h1 { font-size:54px; margin:0 0 16px; }
+  p { font-size:26px; color:#9fb4c4; line-height:1.5; }
+  #clock { font-size:40px; color:#7ee2a0; }
+  #keys { font-size:22px; white-space:pre-wrap; color:#ffd479; }
+</style>
+</head>
+<body>
+<h1>It works.</h1>
+<p>This page is running as an installed app tile on your Hisense 40E5600EX,
+served from your own computer. Nothing on the TV was modified beyond adding
+this tile, and it can be removed with the uninstall page.</p>
+<p id="clock"></p>
+<p>Press remote keys — codes appear below (we need these for the launcher):</p>
+<p id="keys"></p>
+<script>
+  function tick() {
+    document.getElementById('clock').textContent =
+      new Date().toLocaleTimeString();
+  }
+  tick(); setInterval(tick, 1000);
+  var log = [];
+  document.addEventListener('keydown', function (ev) {
+    log.push('key=' + ev.key + ' keyCode=' + ev.keyCode);
+    if (log.length > 10) log.shift();
+    document.getElementById('keys').textContent = log.join('\n');
+  });
+</script>
+</body>
+</html>

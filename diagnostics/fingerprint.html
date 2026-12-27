@@ -153,7 +153,9 @@ Press remote keys to see their codes appear at the bottom.</p>
   // This reveals signatures/origin checks without calling them.
   data.bridge_sources = {};
   var srcNames = ['Hisense_installApp', 'Hisense_uninstallApp',
-                  'Hisense_getInstalledApps', 'Hisense_StartApp'];
+                  'Hisense_getInstalledApps', 'Hisense_StartApp',
+                  'getInstalledAppJsonObj', 'getpresetedAppJsonObj',
+                  'writeInstallAppObjToJson', 'checkArrayItemExist'];
   for (var j = 0; j < srcNames.length; j++) {
     try {
       data.bridge_sources[srcNames[j]] =
@@ -167,9 +169,11 @@ Press remote keys to see their codes appear at the bottom.</p>
   // Read-only: lists what is installed, changes nothing.
   data.installed_apps = '(no callback within 2.5s)';
   try {
-    window.Hisense_getInstalledApps(function (apps) {
+    window.Hisense_getInstalledApps(function (err, apps) {
+      data.installed_apps_error = err ? String(err.message || err) : null;
       try {
-        data.installed_apps = JSON.parse(JSON.stringify(apps));
+        data.installed_apps = (typeof apps === 'string')
+          ? JSON.parse(apps) : apps;
       } catch (e) {
         data.installed_apps = String(apps).slice(0, 8000);
       }
