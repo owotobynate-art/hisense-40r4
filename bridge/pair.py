@@ -67,7 +67,7 @@ def main():
     for label, kwargs in attempts:
         print(f"\n--- {label} ---")
         tv = VidaaTV(host=ip, mac_address=mac, brand="his",
-                     certfile=cert, keyfile=key,
+                     use_ssl=False,
                      auto_detect_protocol=False, **kwargs)
         if not tv.connect(timeout=8):
             print(f"{label}: connect failed")

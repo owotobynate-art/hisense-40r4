@@ -18,7 +18,7 @@ def main():
     cert, key = cert_pair()
     from vidaa import VidaaTV
     tv = VidaaTV(host=ip, mac_address=tv_mac(ip), brand="his",
-                 certfile=cert, keyfile=key, use_dynamic_auth=True,
+                 use_ssl=False, use_dynamic_auth=False,
                  auto_detect_protocol=False)
     if not tv.connect(timeout=8):
         sys.exit("connect failed (paired yet? run bridge\\pair.py)")
