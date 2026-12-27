@@ -76,7 +76,7 @@ choose, OK to press. Do not press anything until you mean it.</p>
   document.getElementById('install-launcher').onclick = function () {
     var icon = 'https://owotobynate-art.github.io/hisense-40r4/launcher/icon.png';
     var url = 'https://owotobynate-art.github.io/hisense-40r4/launcher/' +
-      '?h=' + location.hostname;
+      '?h=' + location.hostname + '&v=' + Date.now();
     report('Installing launcher -> ' + url + ' ...');
     try {
       Hisense_installApp('hisense40r4_home', 'Home', icon, icon, icon, url,
