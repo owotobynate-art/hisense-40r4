@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="launcher-version" content="8">
+<meta name="launcher-version" content="9">
 <title>Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   body { margin:0; width:1280px; height:720px; overflow:hidden;
-         color:#fff; font-family:sans-serif; background:#07130e
+         color:#fff; font-family:'Inter',sans-serif; background:#07130e
          url('bg-festive.jpg') center/cover no-repeat; }
   #bg { position:absolute; left:0; top:0; }
   #shade { position:absolute; left:0; top:0; width:1280px; height:720px;
@@ -20,25 +21,36 @@
   header { position:relative; padding:36px 64px 0; display:flex;
            justify-content:space-between; align-items:flex-start; }
   #clock { font-size:64px; font-weight:200; line-height:1; letter-spacing:1px; }
-  #date { font-size:18px; color:#e6ede8; margin-top:8px;
-          border-bottom:2px solid rgba(255,255,255,.7);
-          padding-bottom:10px; width:210px; }
-  #greeting { font-size:40px; font-weight:300; margin-top:22px; }
+  #date { font-size:18px; color:#e6ede8; margin-top:8px; }
+  #dateline { width:44px; height:2px; background:rgba(255,255,255,.85);
+          margin-top:12px; }
+  #greeting { font-size:38px; font-weight:300; margin-top:18px; }
   #welcome { font-size:18px; color:#dbe5dd; margin-top:6px; }
-  #weather { text-align:right; display:flex; align-items:flex-start; }
+  #weather { text-align:right; display:flex; align-items:flex-start; gap:16px; }
+  #wxicon svg { width:52px; height:52px; }
+  #topicons { display:flex; gap:18px; padding-top:8px; }
+  #topicons svg { width:30px; height:30px; }
   #weather .temp { font-size:40px; font-weight:200; }
   #weather .cond { font-size:16px; color:#e6ede8; margin-top:4px; }
-  #featured { position:relative; padding:44px 64px 0; }
+  #featured { position:relative; padding:30px 64px 0; }
   #featured .tag { display:inline-block; background:#c8102e; color:#fff;
     font-size:13px; font-weight:700; letter-spacing:1.5px;
     padding:5px 12px; border-radius:6px; }
-  #featured .appname { font-size:72px; font-weight:800; line-height:1.05;
+  #featured .appname { font-size:62px; font-weight:800; line-height:1.05;
     margin-top:10px; text-shadow:0 3px 24px rgba(0,0,0,.55); }
   #featured .appsub { font-size:20px; color:#eef3ef; margin-top:4px;
     text-shadow:0 1px 10px rgba(0,0,0,.6); }
   #openbtn { display:inline-block; margin-top:20px; background:#fff;
     color:#111; font-size:19px; font-weight:600; padding:11px 30px;
     border-radius:999px; }
+  #infobtn { display:inline-block; margin-top:20px; margin-left:12px;
+    background:rgba(255,255,255,.12); color:#fff; font-size:19px;
+    padding:11px 30px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.4); }
+  #infopanel { display:none; margin-top:16px; max-width:560px;
+    background:rgba(10,20,16,.55); border:1px solid rgba(255,255,255,.25);
+    border-radius:16px; padding:18px 22px; font-size:18px;
+    line-height:1.55; color:#eef3ef; }
   #dockwrap { position:absolute; left:64px; right:64px; bottom:44px;
     border-radius:26px; background:rgba(16,28,22,.38);
     border:1px solid rgba(255,255,255,.20);
@@ -59,9 +71,10 @@
     text-shadow:0 1px 8px rgba(0,0,0,.7); }
   .tilewrap.focused .tile { transform:scale(1.10);
     border-color:#fff; background:rgba(255,255,255,.18); }
-  footer { position:absolute; bottom:14px; left:64px; right:64px;
+  footer { position:absolute; bottom:14px; left:0; right:0;
     font-size:14px; letter-spacing:2px; color:rgba(255,255,255,.75);
-    display:flex; justify-content:space-between; }
+    text-align:center; }
+  #toast { position:absolute; right:64px; }
   #toast { color:#ffd479; letter-spacing:0; }
 </style>
 </head>
@@ -72,19 +85,25 @@
 <header>
   <div>
     <div id="clock">--:--</div>
-    <div id="date"></div>
+    <div id="date"></div><div id="dateline"></div>
     <div id="greeting">Good evening</div>
     <div id="welcome">Welcome back. Ready to continue?</div>
   </div>
-  <div id="weather"><div>
-    <div class="temp"></div><div class="cond"></div>
-  </div></div>
+  <div id="weather">
+    <div id="wxicon"></div>
+    <div><div class="temp"></div><div class="cond"></div></div>
+    <div id="topicons">
+      <span id="wifi" title="Wi-Fi"></span>
+      <span id="searchbtn" title="Search apps"></span>
+    </div>
+  </div>
 </header>
 <div id="featured">
   <span class="tag">FEATURED APP</span>
   <div class="appname"></div>
   <div class="appsub"></div>
-  <span id="openbtn">▶&nbsp; Open</span>
+  <span id="openbtn">▶&nbsp; Open</span> <span id="infobtn">More Info</span>
+  <div id="infopanel"></div>
 </div>
 <div id="dockwrap"><div id="dock"></div></div>
 <footer>
@@ -98,34 +117,35 @@
       inner + '</svg>';
   }
   var TILES = [
-    { name:'Netflix', sub:'Movies, series and more', cmd:'netflix',
+    { name:'Netflix', info:'Stream films and series in up to 4K. Press OK to open the Netflix app on this TV.', sub:'Movies, series and more', cmd:'netflix',
       glow:'#e50914',
-      icon:svg('<path d="M18 8v48M46 8v48M18 8l28 48" stroke-width="7"/>') },
-    { name:'YouTube', sub:'Video for everyone', cmd:'youtube', glow:'#ff2b2b',
-      icon:svg('<rect x="6" y="14" width="52" height="36" rx="10"/>' +
-               '<path d="M27 24l14 8-14 8z" fill="#fff" stroke="none"/>') },
-    { name:'Prime Video', sub:'Movies, series and more',
+      icon:'<img src="https://cdn.simpleicons.org/netflix/white" width="58" height="58">' },
+    { name:'YouTube', info:'Watch videos, music and live streams. Press OK to open YouTube.', sub:'Video for everyone', cmd:'youtube', glow:'#ff2b2b',
+      icon:'<img src="https://cdn.simpleicons.org/youtube/white" width="58" height="58">' },
+    { name:'Prime Video', info:'Amazon films and series, included with Prime. Press OK to open.', sub:'Movies, series and more',
       cmd:'amazon_ignition', glow:'#00a8e1',
-      icon:svg('<path d="M14 44c10 8 26 8 36 0M44 36l6 8-10 2"/>' +
-               '<path d="M24 14v22M24 14c8 0 12 5 12 11s-4 11-12 11"/>') },
-    { name:'Plex', sub:'Your library, everywhere',
+      icon:'<img src="https://cdn.simpleicons.org/primevideo/white" width="58" height="58">' },
+    { name:'Plex', info:'Your own media library, streamed from your server. Opens the Plex web app.', sub:'Your library, everywhere',
       url:'http://plex.tv/web/tv/hisense?mixedContent=1', glow:'#e5a00d',
-      icon:svg('<path d="M20 8l26 24-26 24z" fill="#fff" stroke="none"/>') },
-    { name:'Media', sub:'USB and DLNA', cmd:'media', glow:'#22c55e',
+      icon:'<img src="https://cdn.simpleicons.org/plex/white" width="58" height="58">' },
+    { name:'Media', info:'Play video, music and photos from USB drives and DLNA servers on your network.', sub:'USB and DLNA', cmd:'media', glow:'#22c55e',
       icon:svg('<path d="M8 18a4 4 0 0 1 4-4h12l6 8h22a4 4 0 0 1 4 4v24' +
                'a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/>' +
                '<path d="M27 32l12 7-12 7z" fill="#fff" stroke="none"/>') },
-    { name:'Browser', sub:'The web, on your TV', cmd:'browser',
+    { name:'Browser', info:'Browse the web on the big screen.', sub:'The web, on your TV', cmd:'browser',
       glow:'#3b82f6',
       icon:svg('<circle cx="32" cy="32" r="24"/>' +
                '<path d="M8 32h48M32 8c8 8 8 40 0 48M32 8c-8 8-8 40 0 48"/>') },
-    { name:'Cast', sub:'Anyview Cast', cmd:'miracast', glow:'#8b5cf6',
+    { name:'Cast', info:'Mirror your phone or laptop to this TV with Anyview Cast.', sub:'Anyview Cast', cmd:'miracast', glow:'#8b5cf6',
       icon:svg('<rect x="10" y="12" width="44" height="34" rx="5"/>' +
                '<path d="M16 40a14 14 0 0 1 14 6M16 32a22 22 0 0 1 22 14"/>' +
                '<circle cx="17" cy="45" r="2.6" fill="#fff"/>') },
-    { name:'Store', sub:'VIDAA app store', glow:'#f5c518',
+    { name:'Store', info:'Browse and install more VIDAA apps from the official store.', sub:'VIDAA app store', glow:'#f5c518',
       url:'https://appstore-vidaa.vidaahub.com/legacy/index-store.html',
-      icon:svg('<path d="M14 24h36l-4 30H18zM24 24a8 8 0 0 1 16 0"/>') }
+      icon:svg('<path d="M14 24h36l-4 30H18zM24 24a8 8 0 0 1 16 0"/>') },
+    { name:'Add app', sub:'Add a web app or shortcut', glow:'#7ee2a0',
+      info:'Add your own web apps and shortcuts to this dock. Coming next.',
+      icon:svg('<path d="M32 14v36M14 32h36" stroke-width="6"/>') }
   ];
   var focus = 0, dock = document.getElementById('dock'), els = [];
   TILES.forEach(function (t) {
@@ -139,6 +159,8 @@
   function render() {
     els.forEach(function (el, i) {
       el.className = 'tilewrap' + (i === focus ? ' focused' : '');
+      el.children[0].style.background = i === focus
+        ? TILES[i].glow + 'd9' : 'rgba(255,255,255,.10)';
       el.children[0].style.boxShadow = i === focus
         ? 'inset 0 1px 0 rgba(255,255,255,.4), 0 0 42px ' +
           TILES[i].glow + 'cc, 0 16px 36px rgba(0,0,0,.5)'
@@ -147,6 +169,7 @@
     var t = TILES[focus];
     document.querySelector('#featured .appname').textContent = t.name;
     document.querySelector('#featured .appsub').textContent = t.sub;
+    document.getElementById('infopanel').textContent = t.info || '';
     document.getElementById('glow').style.background =
       'radial-gradient(circle,' + t.glow + '44 0%,transparent 65%)';
     // Horizontal scroll: keep focused tile in view.
@@ -190,7 +213,11 @@
   }
   document.addEventListener('keydown', function (ev) {
     var k = ev.keyCode, n = TILES.length;
-    if (k === 37) focus = Math.max(focus - 1, 0);
+    if (k === 40) { document.getElementById('infopanel').style.display =
+        'block'; return; }
+    else if (k === 38) { document.getElementById('infopanel').style.display =
+        'none'; return; }
+    else if (k === 37) focus = Math.max(focus - 1, 0);
     else if (k === 39) focus = Math.min(focus + 1, n - 1);
     else if (k === 13) { openTile(TILES[focus]); return; }
     else if (k === 8 || k === 27 || k === 461 || k === 10009) {
@@ -312,7 +339,7 @@
     xhr.onload = function () {
       try {
         var c = JSON.parse(xhr.responseText).current;
-        window._wx = c.weather_code;
+        window._wx = c.weather_code; wxIcon(c.weather_code, new Date().getHours() >= 18 || new Date().getHours() < 6);
         var codes = {0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',
           3:'Overcast',45:'Fog',51:'Light drizzle',61:'Rain',63:'Rain',
           65:'Heavy rain',80:'Showers',95:'Thunderstorm'};
@@ -340,6 +367,25 @@
     };
     xhr.send();
   })();
+  document.getElementById('wifi').innerHTML = svg(
+    '<path d="M10 26a34 34 0 0 1 44 0M17 36a24 24 0 0 1 30 0' +
+    'M24 46a14 14 0 0 1 16 0"/><circle cx="32" cy="55" r="3" fill="#fff"/>');
+  document.getElementById('searchbtn').innerHTML = svg(
+    '<circle cx="28" cy="28" r="16"/><path d="M40 40l14 14"/>');
+  function wxIcon(code, night) {
+    var sun = '<circle cx="32" cy="32" r="13"/>' +
+      '<path d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l6 6M45 45l6 6' +
+      'M51 13l-6 6M19 45l-6 6"/>';
+    var moon = '<path d="M44 40A20 20 0 1 1 24 12a16 16 0 0 0 20 28z"/>';
+    var cloud = '<path d="M18 48h28a10 10 0 0 0 0-20 14 14 0 0 0-27 3' +
+      'A9 9 0 0 0 18 48z"/>';
+    var rain = cloud + '<path d="M24 54l-3 6M36 54l-3 6M48 54l-3 6"/>';
+    var snow = cloud + '<path d="M24 56h.1M36 58h.1M48 56h.1" stroke-width="6"/>';
+    var inner = code === 0 || code === 1 ? (night ? moon : sun)
+      : code === 2 || code === 3 || code === 45 ? cloud
+      : code >= 71 && code <= 77 ? snow : rain;
+    document.getElementById('wxicon').innerHTML = svg(inner);
+  }
   tick(); setInterval(tick, 10000);
   weather(); setInterval(weather, 1800000);
   checkHelper(); setInterval(checkHelper, 30000);
