@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="launcher-version" content="12">
+<meta name="launcher-version" content="13">
 <title>Home</title>
+<link rel="preload" as="image" href="bg-festive.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
@@ -427,7 +428,7 @@
         if (f.y > 724) { f.y = -4; f.x = Math.random() * 1280; }
       });
     }
-    requestAnimationFrame(paint);
+    setTimeout(function () { requestAnimationFrame(paint); }, 33);
   }
   function tick() {
     var d = new Date(), h = d.getHours(), m = d.getMinutes();
@@ -525,6 +526,12 @@
         focus = i; zone = 'dock'; render(); renderZones(); return;
       }
     toast('No app matches "' + query + '"');
+  }
+  // Asset caching: Cache API if the TV browser supports it.
+  if ('caches' in window) {
+    caches.open('home-v1').then(function (c) {
+      c.addAll(['bg-festive.jpg', 'icon.png']).catch(function () {});
+    }).catch(function () {});
   }
   tick(); setInterval(tick, 10000);
   weather(); setInterval(weather, 1800000);
