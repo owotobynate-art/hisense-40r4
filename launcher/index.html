@@ -74,13 +74,17 @@
   }
   function openTile(t) {
     toast('Opening ' + t.name + '...');
-    if (t.cmd && typeof Hisense_StartApp === 'function') {
-      try { Hisense_StartApp(t.cmd); return; }
-      catch (e) { toast('StartApp failed: ' + e); return; }
+    if (t.cmd) {
+      // Native apps launch via the PC bridge helper (plain MQTT).
+      var helper = 'http://' + location.hostname + ':8090/launch?app=' +
+        encodeURIComponent(t.cmd) + '&name=' + encodeURIComponent(t.name);
+      var img = new Image();  // fire-and-forget, no CORS issues
+      img.src = helper;
+      setTimeout(function () { toast(''); }, 3000);
+      return;
     }
     if (t.url) { location.href = t.url; return; }
-    toast('No launch method for ' + t.name +
-          ' (bridge unavailable outside the TV app container).');
+    toast('No launch method for ' + t.name);
   }
 
   document.addEventListener('keydown', function (ev) {
