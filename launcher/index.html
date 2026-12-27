@@ -4,74 +4,91 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
+<meta name="launcher-version" content="8">
 <title>Home</title>
-<meta name="launcher-version" content="7">
 <style>
   * { box-sizing: border-box; }
   body { margin:0; width:1280px; height:720px; overflow:hidden;
-         color:#f2f5f7; font-family:sans-serif; background:#07130e
+         color:#fff; font-family:sans-serif; background:#07130e
          url('bg-festive.jpg') center/cover no-repeat; }
-  #bg { position:absolute; left:0; top:0; width:1280px; height:720px; }
-  #glow { position:absolute; width:1000px; height:640px; border-radius:50%;
-          left:140px; top:60px; opacity:.5; transition:background .6s; }
-  header { position:relative; padding:40px 88px 0; display:flex;
+  #bg { position:absolute; left:0; top:0; }
+  #shade { position:absolute; left:0; top:0; width:1280px; height:720px;
+    background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,0) 55%),
+               linear-gradient(0deg,rgba(0,0,0,.45),rgba(0,0,0,0) 40%); }
+  #glow { position:absolute; width:700px; height:460px; border-radius:50%;
+          left:60px; bottom:0; opacity:.55; transition:background .6s; }
+  header { position:relative; padding:36px 64px 0; display:flex;
            justify-content:space-between; align-items:flex-start; }
-  #greeting { font-size:24px; color:#d8e6dc; letter-spacing:.4px; }
-  #clock { font-size:72px; font-weight:200; line-height:1.05; }
-  #date { font-size:20px; color:#a9bfae; }
-  #weather { text-align:right; }
-  #weather .temp { font-size:42px; font-weight:200; }
-  #weather .cond { font-size:18px; color:#a9bfae; }
-  #shelf { position:relative; padding:26px 88px 4px; height:118px; }
-  #shelf .appname { font-size:54px; font-weight:700; letter-spacing:-.5px; }
-  #shelf .appsub { font-size:20px; color:#c4d4c8; margin-top:2px; }
-  #dock { position:absolute; left:64px; right:64px; bottom:64px; padding:20px 18px 6px;
-          border-radius:28px; background:rgba(255,255,255,.07);
-          border:1px solid rgba(255,255,255,.14);
-          box-shadow:0 24px 60px rgba(0,0,0,.45); }
-  .tile { display:inline-block; width:128px; height:150px;
-          margin:0 14px 14px 0; border-radius:20px; padding:18px;
-          vertical-align:top; position:relative; overflow:hidden;
-          border:1px solid rgba(255,255,255,.22);
-          box-shadow:inset 0 1px 0 rgba(255,255,255,.35),
-                     inset 0 -18px 30px rgba(0,0,0,.25),
-                     0 10px 26px rgba(0,0,0,.35);
-          transition:transform .16s, border-color .16s, box-shadow .16s; }
-  .tile:before { content:''; position:absolute; left:0; top:0; right:0;
-          height:55%; background:linear-gradient(180deg,
-          rgba(255,255,255,.20),rgba(255,255,255,0)); }
-  .tile .medal { width:58px; height:58px; border-radius:50%;
-          background:rgba(0,0,0,.28);
-          border:1px solid rgba(255,255,255,.35);
-          box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
-          padding:11px; position:relative; }
-  .tile svg { width:36px; height:36px; }
-  .tile .name { font-size:19px; font-weight:600; margin-top:12px;
-          position:relative; text-shadow:0 1px 8px rgba(0,0,0,.6); }
-  .tile.focused { border-color:rgba(255,255,255,.95);
-                  transform:scale(1.07) translateY(-4px);
-                  box-shadow:0 18px 44px rgba(0,0,0,.55); }
-  footer { position:absolute; bottom:30px; left:88px; right:88px;
-           font-size:16px; color:#93a89a; display:flex;
-           justify-content:space-between; }
-  #toast { color:#ffd479; }
+  #clock { font-size:64px; font-weight:200; line-height:1; letter-spacing:1px; }
+  #date { font-size:18px; color:#e6ede8; margin-top:8px;
+          border-bottom:2px solid rgba(255,255,255,.7);
+          padding-bottom:10px; width:210px; }
+  #greeting { font-size:40px; font-weight:300; margin-top:22px; }
+  #welcome { font-size:18px; color:#dbe5dd; margin-top:6px; }
+  #weather { text-align:right; display:flex; align-items:flex-start; }
+  #weather .temp { font-size:40px; font-weight:200; }
+  #weather .cond { font-size:16px; color:#e6ede8; margin-top:4px; }
+  #featured { position:relative; padding:44px 64px 0; }
+  #featured .tag { display:inline-block; background:#c8102e; color:#fff;
+    font-size:13px; font-weight:700; letter-spacing:1.5px;
+    padding:5px 12px; border-radius:6px; }
+  #featured .appname { font-size:72px; font-weight:800; line-height:1.05;
+    margin-top:10px; text-shadow:0 3px 24px rgba(0,0,0,.55); }
+  #featured .appsub { font-size:20px; color:#eef3ef; margin-top:4px;
+    text-shadow:0 1px 10px rgba(0,0,0,.6); }
+  #openbtn { display:inline-block; margin-top:20px; background:#fff;
+    color:#111; font-size:19px; font-weight:600; padding:11px 30px;
+    border-radius:999px; }
+  #dockwrap { position:absolute; left:64px; right:64px; bottom:44px;
+    border-radius:26px; background:rgba(16,28,22,.38);
+    border:1px solid rgba(255,255,255,.20);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),
+               0 24px 60px rgba(0,0,0,.5);
+    padding:20px 22px 14px; overflow:hidden; }
+  #dock { white-space:nowrap; transition:transform .35s; }
+  .tilewrap { display:inline-block; width:118px; margin-right:20px;
+    text-align:center; vertical-align:top; }
+  .tile { width:118px; height:118px; border-radius:22px; position:relative;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+    padding:30px; transition:transform .18s, box-shadow .18s,
+    border-color .18s, background .18s; }
+  .tile svg { width:58px; height:58px; }
+  .tilewrap .tname { font-size:17px; margin-top:10px; color:#f2f5f7;
+    text-shadow:0 1px 8px rgba(0,0,0,.7); }
+  .tilewrap.focused .tile { transform:scale(1.10);
+    border-color:#fff; background:rgba(255,255,255,.18); }
+  footer { position:absolute; bottom:14px; left:64px; right:64px;
+    font-size:14px; letter-spacing:2px; color:rgba(255,255,255,.75);
+    display:flex; justify-content:space-between; }
+  #toast { color:#ffd479; letter-spacing:0; }
 </style>
 </head>
 <body>
 <canvas id="bg" width="1280" height="720"></canvas>
+<div id="shade"></div>
 <div id="glow"></div>
 <header>
   <div>
-    <div id="greeting">Hello</div>
     <div id="clock">--:--</div>
     <div id="date"></div>
+    <div id="greeting">Good evening</div>
+    <div id="welcome">Welcome back. Ready to continue?</div>
   </div>
-  <div id="weather"><div class="temp"></div><div class="cond"></div></div>
+  <div id="weather"><div>
+    <div class="temp"></div><div class="cond"></div>
+  </div></div>
 </header>
-<div id="shelf"><div class="appname"></div><div class="appsub"></div></div>
-<div id="dock"></div>
+<div id="featured">
+  <span class="tag">FEATURED APP</span>
+  <div class="appname"></div>
+  <div class="appsub"></div>
+  <span id="openbtn">▶&nbsp; Open</span>
+</div>
+<div id="dockwrap"><div id="dock"></div></div>
 <footer>
-  <span>v7 · Arrows move &nbsp;·&nbsp; OK opens &nbsp;·&nbsp; Back exits</span>
+  <span>HOME &nbsp;·&nbsp; PRESS OK TO OPEN</span>
   <span id="toast"></span>
 </footer>
 <script>
@@ -81,57 +98,62 @@
       inner + '</svg>';
   }
   var TILES = [
-    { name:'Netflix', sub:'Films & series', cmd:'netflix', glow:'#e50914',
-      bg:'rgba(90,8,14,.48)',
+    { name:'Netflix', sub:'Movies, series and more', cmd:'netflix',
+      glow:'#e50914',
       icon:svg('<path d="M18 8v48M46 8v48M18 8l28 48" stroke-width="7"/>') },
-    { name:'YouTube', sub:'Video', cmd:'youtube', glow:'#ff2b2b',
-      bg:'rgba(90,10,10,.48)',
+    { name:'YouTube', sub:'Video for everyone', cmd:'youtube', glow:'#ff2b2b',
       icon:svg('<rect x="6" y="14" width="52" height="36" rx="10"/>' +
                '<path d="M27 24l14 8-14 8z" fill="#fff" stroke="none"/>') },
-    { name:'Prime Video', sub:'Films & series', cmd:'amazon_ignition',
-      glow:'#00a8e1', bg:'rgba(6,50,80,.48)',
+    { name:'Prime Video', sub:'Movies, series and more',
+      cmd:'amazon_ignition', glow:'#00a8e1',
       icon:svg('<path d="M14 44c10 8 26 8 36 0M44 36l6 8-10 2"/>' +
                '<path d="M24 14v22M24 14c8 0 12 5 12 11s-4 11-12 11"/>') },
-    { name:'Plex', sub:'Your library',
+    { name:'Plex', sub:'Your library, everywhere',
       url:'http://plex.tv/web/tv/hisense?mixedContent=1', glow:'#e5a00d',
-      bg:'rgba(80,55,5,.48)',
       icon:svg('<path d="M20 8l26 24-26 24z" fill="#fff" stroke="none"/>') },
-    { name:'Media', sub:'USB / DLNA', cmd:'media', glow:'#22c55e',
-      bg:'rgba(8,60,40,.48)',
-      icon:svg('<rect x="8" y="16" width="48" height="34" rx="5"/>' +
-               '<circle cx="32" cy="33" r="7"/><path d="M18 58h28"/>') },
-    { name:'Browser', sub:'Web', cmd:'browser', glow:'#3b82f6',
-      bg:'rgba(15,45,90,.48)',
+    { name:'Media', sub:'USB and DLNA', cmd:'media', glow:'#22c55e',
+      icon:svg('<path d="M8 18a4 4 0 0 1 4-4h12l6 8h22a4 4 0 0 1 4 4v24' +
+               'a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/>' +
+               '<path d="M27 32l12 7-12 7z" fill="#fff" stroke="none"/>') },
+    { name:'Browser', sub:'The web, on your TV', cmd:'browser',
+      glow:'#3b82f6',
       icon:svg('<circle cx="32" cy="32" r="24"/>' +
                '<path d="M8 32h48M32 8c8 8 8 40 0 48M32 8c-8 8-8 40 0 48"/>') },
-    { name:'Anyview Cast', sub:'Miracast', cmd:'miracast', glow:'#8b5cf6',
-      bg:'rgba(50,25,95,.48)',
-      icon:svg('<path d="M14 50a26 26 0 0 1 36 0M20 40a17 17 0 0 1 24 0"/>' +
-               '<circle cx="32" cy="54" r="3" fill="#fff"/>') },
-    { name:'App Store', sub:'VIDAA store', glow:'#f5c518',
+    { name:'Cast', sub:'Anyview Cast', cmd:'miracast', glow:'#8b5cf6',
+      icon:svg('<rect x="10" y="12" width="44" height="34" rx="5"/>' +
+               '<path d="M16 40a14 14 0 0 1 14 6M16 32a22 22 0 0 1 22 14"/>' +
+               '<circle cx="17" cy="45" r="2.6" fill="#fff"/>') },
+    { name:'Store', sub:'VIDAA app store', glow:'#f5c518',
       url:'https://appstore-vidaa.vidaahub.com/legacy/index-store.html',
-      bg:'rgba(85,62,8,.48)',
-      icon:svg('<path d="M14 26l18-14 18 14M18 26v22M32 26v22M46 26v22' +
-               'M12 54h40"/>') }
+      icon:svg('<path d="M14 24h36l-4 30H18zM24 24a8 8 0 0 1 16 0"/>') }
   ];
-  var COLS = 8, focus = 0, dock = document.getElementById('dock'), els = [];
+  var focus = 0, dock = document.getElementById('dock'), els = [];
   TILES.forEach(function (t) {
-    var d = document.createElement('div');
-    d.className = 'tile'; d.style.background = t.bg;
-    d.innerHTML = '<div class="medal">' + t.icon + '</div>' +
-      '<div class="name"></div>';
-    d.children[1].textContent = t.name;
-    dock.appendChild(d); els.push(d);
+    var w = document.createElement('div');
+    w.className = 'tilewrap';
+    w.innerHTML = '<div class="tile">' + t.icon + '</div>' +
+      '<div class="tname"></div>';
+    w.children[1].textContent = t.name;
+    dock.appendChild(w); els.push(w);
   });
   function render() {
     els.forEach(function (el, i) {
-      el.className = 'tile' + (i === focus ? ' focused' : '');
+      el.className = 'tilewrap' + (i === focus ? ' focused' : '');
+      el.children[0].style.boxShadow = i === focus
+        ? 'inset 0 1px 0 rgba(255,255,255,.4), 0 0 42px ' +
+          TILES[i].glow + 'cc, 0 16px 36px rgba(0,0,0,.5)'
+        : 'inset 0 1px 0 rgba(255,255,255,.35)';
     });
     var t = TILES[focus];
-    document.querySelector('#shelf .appname').textContent = t.name;
-    document.querySelector('#shelf .appsub').textContent = t.sub;
+    document.querySelector('#featured .appname').textContent = t.name;
+    document.querySelector('#featured .appsub').textContent = t.sub;
     document.getElementById('glow').style.background =
-      'radial-gradient(circle,' + t.glow + '55 0%,transparent 65%)';
+      'radial-gradient(circle,' + t.glow + '44 0%,transparent 65%)';
+    // Horizontal scroll: keep focused tile in view.
+    var step = 138, view = 1108, x = focus * step;
+    var shift = Math.max(0, Math.min(x - view + step + 40,
+      TILES.length * step - view));
+    dock.style.transform = 'translateX(' + (-shift) + 'px)';
   }
   function toast(msg) { document.getElementById('toast').textContent = msg; }
   function helperHost() {
@@ -168,10 +190,8 @@
   }
   document.addEventListener('keydown', function (ev) {
     var k = ev.keyCode, n = TILES.length;
-    if (k === 37) focus = (focus % COLS === 0) ? focus : focus - 1;
+    if (k === 37) focus = Math.max(focus - 1, 0);
     else if (k === 39) focus = Math.min(focus + 1, n - 1);
-    else if (k === 38) focus = Math.max(focus - COLS, 0);
-    else if (k === 40) focus = Math.min(focus + COLS, n - 1);
     else if (k === 13) { openTile(TILES[focus]); return; }
     else if (k === 8 || k === 27 || k === 461 || k === 10009) {
       toast('Exiting to stock home...');
@@ -182,13 +202,18 @@
     ev.preventDefault(); render();
   });
 
-  // Seasonal + time-of-day ambience on canvas.
   var cv = document.getElementById('bg'), cx = cv.getContext('2d');
-  var flakes = [];
-  for (var i = 0; i < 140; i++) flakes.push({
+  var flakes = [], drops = [], clouds = [], i;
+  for (i = 0; i < 140; i++) flakes.push({
     x: Math.random() * 1280, y: Math.random() * 720,
     r: 1.4 + Math.random() * 3, s: .25 + Math.random() * .7,
     drift: Math.random() * 6.28 });
+  for (i = 0; i < 160; i++) drops.push({
+    x: Math.random() * 1280, y: Math.random() * 720,
+    s: 9 + Math.random() * 9 });
+  for (i = 0; i < 7; i++) clouds.push({
+    x: Math.random() * 1400 - 100, y: 30 + Math.random() * 170,
+    w: 220 + Math.random() * 260, s: .12 + Math.random() * .25 });
   function season(d) {
     var m = d.getMonth(), day = d.getDate();
     if ((m === 11 && day >= 18) || (m === 0 && day <= 2)) return 'festive';
@@ -197,25 +222,15 @@
     if (m >= 8 && m <= 10) return 'autumn';
     return 'winter';
   }
-  var drops = [], clouds = [];
-  for (var j = 0; j < 160; j++) drops.push({
-    x: Math.random() * 1280, y: Math.random() * 720,
-    s: 9 + Math.random() * 9 });
-  for (var j2 = 0; j2 < 7; j2++) clouds.push({
-    x: Math.random() * 1400 - 100, y: 30 + Math.random() * 170,
-    w: 220 + Math.random() * 260, s: .12 + Math.random() * .25 });
   function paint() {
     var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
     var ssn = season(d), wx = window._wx;
     cx.clearRect(0, 0, 1280, 720);
-    // Light temperature tint by hour
-    var tint = null;
-    if (h >= 5 && h < 8) tint = 'rgba(255,150,60,.14)';
-    else if (h >= 8 && h < 16) tint = 'rgba(140,190,255,.07)';
-    else if (h >= 16 && h < 19.5) tint = 'rgba(255,110,50,.16)';
-    else tint = 'rgba(10,20,60,.18)';
+    var tint = (h >= 5 && h < 8) ? 'rgba(255,150,60,.14)'
+      : (h >= 8 && h < 16) ? 'rgba(140,190,255,.07)'
+      : (h >= 16 && h < 19.5) ? 'rgba(255,110,50,.16)'
+      : 'rgba(10,20,60,.18)';
     cx.fillStyle = tint; cx.fillRect(0, 0, 1280, 720);
-    // Sun (6-18) / Moon (18-6) arc
     var day = h >= 6 && h < 18;
     var t = day ? (h - 6) / 12 : ((h + 24 - 18) % 24) / 12;
     var bx = 140 + t * 1000, by = 330 - Math.sin(t * Math.PI) * 240;
@@ -230,13 +245,12 @@
     else { body.addColorStop(0, '#ffffff'); body.addColorStop(1, '#c9d4e8'); }
     cx.fillStyle = body;
     cx.beginPath(); cx.arc(bx, by, 52, 0, 6.29); cx.fill();
-    if (!day) {  // moon shading
+    if (!day) {
       cx.fillStyle = 'rgba(160,175,200,.35)';
       [[-16,-8,11],[14,12,8],[4,-22,6],[-6,20,7]].forEach(function (c) {
         cx.beginPath(); cx.arc(bx + c[0], by + c[1], c[2], 0, 6.29); cx.fill();
       });
     }
-    // Clouds when overcast / rain / fog
     if (wx === 2 || wx === 3 || wx === 45 || (wx >= 51 && wx <= 82)) {
       clouds.forEach(function (c) {
         var cg = cx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.w / 2);
@@ -247,7 +261,6 @@
         c.x += c.s; if (c.x - c.w / 2 > 1280) c.x = -c.w / 2;
       });
     }
-    // Fog banks
     if (wx === 45 || wx === 48) {
       for (var f = 0; f < 4; f++) {
         var fy = 380 + f * 80 + Math.sin(Date.now() / 4000 + f) * 12;
@@ -258,8 +271,7 @@
         cx.fillStyle = fg; cx.fillRect(0, fy - 50, 1280, 100);
       }
     }
-    // Rain
-    if (wx >= 51 && wx <= 82 || wx >= 95) {
+    if ((wx >= 51 && wx <= 82) || wx >= 95) {
       cx.strokeStyle = 'rgba(180,205,235,.55)'; cx.lineWidth = 1.6;
       cx.beginPath();
       drops.forEach(function (r) {
@@ -269,7 +281,6 @@
       });
       cx.stroke();
     }
-    // Snow (seasonal, or weather says so)
     if (ssn === 'festive' || ssn === 'winter' || (wx >= 71 && wx <= 77)) {
       cx.fillStyle = 'rgba(255,255,255,.8)';
       flakes.forEach(function (f) {
@@ -298,10 +309,11 @@
     var xhr = new XMLHttpRequest();
     xhr.open('GET', 'https://api.open-meteo.com/v1/forecast?latitude=' +
       lat + '&longitude=' + lon + '&current=temperature_2m,weather_code');
-    xhr.onload = function () { toast('update check: ' + xhr.status);
+    xhr.onload = function () {
       try {
         var c = JSON.parse(xhr.responseText).current;
-        window._wx = c.weather_code; var codes = {0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',
+        window._wx = c.weather_code;
+        var codes = {0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',
           3:'Overcast',45:'Fog',51:'Light drizzle',61:'Rain',63:'Rain',
           65:'Heavy rain',80:'Showers',95:'Thunderstorm'};
         document.querySelector('#weather .temp').textContent =
@@ -312,14 +324,13 @@
     };
     xhr.send();
   }
-  // Self-update: if Pages has a newer version, reload cache-busted.
   (function () {
     if (location.hostname.indexOf('github.io') < 0) return;
     var mine = document.querySelector('meta[name=launcher-version]')
       .getAttribute('content');
     var xhr = new XMLHttpRequest();
     xhr.open('GET', location.pathname + '?check=' + Date.now());
-    xhr.onload = function () { toast('update check: ' + xhr.status);
+    xhr.onload = function () {
       var m = xhr.responseText.match(/launcher-version" content="(\d+)"/);
       if (m && m[1] !== mine) {
         var sep = location.search ? '&' : '?';
@@ -327,7 +338,6 @@
           'v=' + Date.now());
       }
     };
-    xhr.onerror = function () { toast('update check failed'); };
     xhr.send();
   })();
   tick(); setInterval(tick, 10000);
