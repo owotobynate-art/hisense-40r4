@@ -49,18 +49,20 @@ def trial(field, mac):
     c.subscribe("#")
     time.sleep(1.5)
     for label, topic, payload in [
-        ("vidaa_app_connect",
-         f"/remoteapp/tv/ui_service/{cid}/actions/vidaa_app_connect",
-         json.dumps({"deviceType": "Android", "connectResult": 0})),
-        ("HOME key",
+        ("authentication",
+         f"/remoteapp/tv/ui_service/{cid}/actions/authentication", ""),
+        ("HOME key plain",
          f"/remoteapp/tv/remote_service/{cid}/actions/sendkey",
-         json.dumps({"keycode": "KEY_HOME"})),
-        ("applist",
-         f"/remoteapp/tv/ui_service/{cid}/actions/vidaaapplist", ""),
-        ("launch netflix",
+         "KEY_HOME"),
+        ("VOLUMEUP plain",
+         f"/remoteapp/tv/remote_service/{cid}/actions/sendkey",
+         "KEY_VOLUMEUP"),
+        ("applist data",
+         f"/remoteapp/tv/ui_service/{cid}/data/applist", ""),
+        ("launch netflix json",
          f"/remoteapp/tv/ui_service/{cid}/actions/launchapp",
          json.dumps({"appId": "netflix", "name": "Netflix",
-                     "url": "netflix"})),
+                     "url": "netflix", "urlType": 37, "storeType": 0})),
     ]:
         print(f">> {label}")
         c.publish(topic, payload)
